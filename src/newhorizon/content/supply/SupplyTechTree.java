@@ -46,6 +46,12 @@ public class SupplyTechTree{
 		TechNode surge = child(find(Blocks.surgeSmelter), SupplyFactories.advancedSurge);
 		TechNode ultimate = child(surge, SupplyFactories.ultimateSurge);
 		if(ultimate != null) ultimate.objectives.add(new Objectives.Research(Blocks.phaseWeaver));
+		child(child(find(Blocks.kiln), SupplyFactories.advancedKiln), SupplyFactories.ultimateKiln);
+		child(child(find(Blocks.graphitePress), SupplyFactories.advancedGraphitePress), SupplyFactories.ultimateGraphitePress);
+		child(child(find(Blocks.pulverizer), SupplyFactories.advancedPulverizer), SupplyFactories.ultimatePulverizer);
+		TechNode water = find(Blocks.waterExtractor);
+		child(water, SupplyFactories.advancedWaterExtractor);
+		child(water, SupplyFactories.compactWaterExtractor);
 		TechNode crucible = child(ultimate, SupplyFactories.surgeCrucible);
 		if(crucible != null) crucible.objectives.add(new Objectives.Research(Blocks.melter));
 	}
