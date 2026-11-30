@@ -173,6 +173,23 @@ public class NukeLauncher extends PayloadBlock{
 			return payload == null && NukeUnits.isInactive(unit.type) && unit.type.allowedInPayloads && !unit.spawnedByCore;
 		}
 
+		/**
+		 * A nuke that flies in by itself is removed from the world, and removing a payload unit destroys its passengers and empties its list, so an
+		 * infantry nuke would arrive with nobody aboard. The passengers are set aside for that and put back into the same unit afterwards.
+		 */
+		@Override
+		public void handleUnitPayload(Unit unit, arc.func.Cons<Payload> grabber){
+			if(unit instanceof mindustry.gen.Payloadc){
+				mindustry.gen.Payloadc carrier = (mindustry.gen.Payloadc)unit;
+				arc.struct.Seq<Payload> passengers = new arc.struct.Seq<>(carrier.payloads());
+				carrier.payloads().clear();
+				super.handleUnitPayload(unit, grabber);
+				carrier.payloads().addAll(passengers);
+			}else{
+				super.handleUnitPayload(unit, grabber);
+			}
+		}
+
 		@Override
 		public boolean acceptPayload(Building source, Payload p){
 			return p instanceof UnitPayload && payload == null && NukeUnits.isInactive(((UnitPayload)p).unit.type) && super.acceptPayload(source, p);
