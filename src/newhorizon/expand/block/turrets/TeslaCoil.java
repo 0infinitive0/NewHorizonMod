@@ -30,7 +30,7 @@ import static mindustry.Vars.tilesize;
 /**
  * A turret that holds enemies still: it never turns and has no bullet; every {@link #zapInterval} ticks it fires an <b>instant arc</b> at the nearest
  * enemy <b>unit</b> in range (a block only when no unit is), and the arc jumps on to up to {@link #chainTargets} - 1 more targets, each within
- * {@link #chainRange} of the one before (units first again, then blocks). Every target is hurt ({@link #dps} a second to the first, less to the others, armour
+ * {@link #chainRange} of the one before (units first again, then blocks); a full charge makes the chain up to 10 times as long. Every target is hurt ({@link #dps} a second to the first, less to the others, armour
  * ignored for units) and every unit hit is disarmed and held still (speed 0) for {@link #statusTime} ticks.
  *
  * <p>The coil <b>charges while it has nothing to shoot at</b> ({@link #chargeTime} ticks, empty to full) and spends the charge while it zaps
@@ -51,6 +51,10 @@ public class TeslaCoil extends PowerTurret{
 	public float chargeTime = 60f * 120f, drainTime = 60f * 60f;
 	/** What a full charge adds to the range and to the damage (a fraction). */
 	public float maxRangeBonus = 0.6f, maxDamageBonus = 1f;
+	/** What a full charge adds to the number of chain targets (a multiple of {@link #chainTargets}: 9 makes it 10 times as many). */
+	public float maxChainBonus = 9f;
+	/** The least a link gets, as a fraction of the first one's damage: the falloff stops here, so a long chain still hurts at its far end. */
+	public float minFalloff = 0.49f;
 	public StatusEffect lockStatus;
 	public Color color = Color.valueOf("5fe8ff");
 
@@ -70,7 +74,7 @@ public class TeslaCoil extends PowerTurret{
 		stats.remove(Stat.reload);
 		stats.remove(Stat.inaccuracy);
 		stats.add(Stat.damage, dps, StatUnit.perSecond);
-		stats.add(chainStat, Core.bundle.format("stat.nh-tesla-chain.value", chainTargets, (int)(falloff * 100f), (int)(chainRange / tilesize)));
+		stats.add(chainStat, Core.bundle.format("stat.nh-tesla-chain.value", chainTargets, (int)Math.round(chainTargets * (1f + maxChainBonus)), (int)(falloff * 100f), (int)(minFalloff * 100f), (int)(chainRange / tilesize)));
 		stats.add(chargeStat, Core.bundle.format("stat.nh-tesla-charge.value", (int)(chargeTime / 60f), (int)(drainTime / 60f), (int)(maxRangeBonus * 100f), (int)(maxDamageBonus * 100f)));
 	}
 
@@ -101,6 +105,11 @@ public class TeslaCoil extends PowerTurret{
 		@Override
 		public boolean shouldConsume(){
 			return target != null || charge < 0.999f;
+		}
+
+		/** How many targets an arc has now: the base number, up to 10 times as many at a full charge. */
+		public int chainLength(){
+			return Math.max(1, Math.round(chainTargets * (1f + maxChainBonus * charge)));
 		}
 
 		/** The nearest enemy unit in range, else the nearest enemy block. */
@@ -140,7 +149,8 @@ public class TeslaCoil extends PowerTurret{
 			if(target == null) return;
 			links.clear();
 			links.add(target);
-			while(links.size < chainTargets){
+			int length = chainLength();
+			while(links.size < length){
 				Posc next = nextLink(links.peek());
 				if(next == null) break;
 				links.add(next);
@@ -150,7 +160,7 @@ public class TeslaCoil extends PowerTurret{
 			float fx = x, fy = y;
 			for(int i = 0; i < links.size; i++){
 				Posc t = links.get(i);
-				float dmg = perZap * Mathf.pow(falloff, i);
+				float dmg = perZap * Math.max(Mathf.pow(falloff, i), minFalloff);
 				if(t instanceof Unit u){
 					u.damagePierce(dmg);
 					u.apply(StatusEffects.disarmed, statusTime);
