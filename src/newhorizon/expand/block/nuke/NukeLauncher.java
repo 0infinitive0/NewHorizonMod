@@ -170,29 +170,44 @@ public class NukeLauncher extends PayloadBlock{
 		@Override
 		public boolean acceptUnitPayload(Unit unit){
 			//A nuke can also fly in by itself (the Enter Payload command): the base block never takes units in, so this is checked here.
-			return payload == null && NukeUnits.isInactive(unit.type) && unit.type.allowedInPayloads && !unit.spawnedByCore;
+			boolean ok = payload == null && NukeUnits.isInactive(unit.type) && unit.type.allowedInPayloads && !unit.spawnedByCore;
+			if(ok) noteAboard(unit);
+			return ok;
 		}
 
+		/** The nuke that is about to fly in, and who is aboard it. */
+		protected Unit comingUnit;
+		protected final arc.struct.Seq<Payload> comingAboard = new arc.struct.Seq<>();
+
 		/**
-		 * A nuke that flies in by itself is removed from the world, and removing a payload unit destroys its passengers and empties its list, so an
-		 * infantry nuke would arrive with nobody aboard. The passengers are set aside for that and put back into the same unit afterwards.
+		 * The game takes a nuke that flies into a block out of the world with {@code unit.remove()} before it hands it over, and removing a payload
+		 * unit destroys its passengers and empties its list. The block is asked whether it accepts the nuke before that happens, so who is aboard is
+		 * noted then and put back in {@link #handlePayload}.
 		 */
+		protected void noteAboard(Unit unit){
+			if(!(unit instanceof mindustry.gen.Payloadc) || !unit.isAdded()) return;
+			arc.struct.Seq<Payload> aboard = ((mindustry.gen.Payloadc)unit).payloads();
+			if(aboard.isEmpty()) return;
+			comingUnit = unit;
+			comingAboard.clear().addAll(aboard);
+		}
+
 		@Override
-		public void handleUnitPayload(Unit unit, arc.func.Cons<Payload> grabber){
-			if(unit instanceof mindustry.gen.Payloadc){
-				mindustry.gen.Payloadc carrier = (mindustry.gen.Payloadc)unit;
-				arc.struct.Seq<Payload> passengers = new arc.struct.Seq<>(carrier.payloads());
-				carrier.payloads().clear();
-				super.handleUnitPayload(unit, grabber);
-				carrier.payloads().addAll(passengers);
-			}else{
-				super.handleUnitPayload(unit, grabber);
+		public void handlePayload(Building source, Payload p){
+			super.handlePayload(source, p);
+			if(p instanceof UnitPayload && ((UnitPayload)p).unit == comingUnit && comingUnit instanceof mindustry.gen.Payloadc){
+				arc.struct.Seq<Payload> aboard = ((mindustry.gen.Payloadc)comingUnit).payloads();
+				if(aboard.isEmpty()) aboard.addAll(comingAboard);
 			}
+			comingUnit = null;
+			comingAboard.clear();
 		}
 
 		@Override
 		public boolean acceptPayload(Building source, Payload p){
-			return p instanceof UnitPayload && payload == null && NukeUnits.isInactive(((UnitPayload)p).unit.type) && super.acceptPayload(source, p);
+			boolean ok = p instanceof UnitPayload && payload == null && NukeUnits.isInactive(((UnitPayload)p).unit.type) && super.acceptPayload(source, p);
+			if(ok) noteAboard(((UnitPayload)p).unit);
+			return ok;
 		}
 
 		/** The pilot overrides the map target while they are in control. */

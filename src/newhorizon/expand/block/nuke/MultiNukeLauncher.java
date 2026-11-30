@@ -112,7 +112,9 @@ public class MultiNukeLauncher extends NukeLauncher{
 
 		@Override
 		public boolean acceptUnitPayload(Unit unit){
-			return room(unit) && unit.type.allowedInPayloads && !unit.spawnedByCore;
+			boolean ok = room(unit) && unit.type.allowedInPayloads && !unit.spawnedByCore;
+			if(ok) noteAboard(unit);
+			return ok;
 		}
 
 		@Override
