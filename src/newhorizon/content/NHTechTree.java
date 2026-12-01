@@ -7,7 +7,6 @@ import mindustry.game.Objectives;
 import mindustry.type.ItemStack;
 import mindustry.type.UnitType;
 import newhorizon.content.blocks.DefenseBlock;
-import newhorizon.content.blocks.FastBelts;
 import newhorizon.content.blocks.ProductionBlocks;
 import newhorizon.content.blocks.SpecialBlock;
 import newhorizon.content.blocks.TurretBlock;
@@ -50,7 +49,6 @@ public class NHTechTree{
 
 			node(SpecialBlock.nexusCore, () -> {
 				node(ProductionBlocks.resonanceMiningFacility, () -> {
-					node(ProductionBlocks.stackDrill);
 					node(ProductionBlocks.beamMiningFacility, () -> {
 						node(ProductionBlocks.implosionMiningFacility, () -> {
 							node(ProductionBlocks.deliveryModule);
@@ -150,30 +148,10 @@ public class NHTechTree{
 			});
 			
 			node(NHBlocks.multiEfficientConveyor, () -> {
-				node(FastBelts.plain[0], () -> {
-					node(FastBelts.plain[1], () -> {
-						node(FastBelts.plain[2]);
-					});
-				});
 				node(NHBlocks.irdryonVault);
-				node(NHBlocks.multiJunction, () -> {
-					node(FastBelts.junction[0], () -> {
-						node(FastBelts.junction[1], () -> {
-							node(FastBelts.junction[2]);
-						});
-					});
-				});
+				node(NHBlocks.multiJunction);
 				node(NHBlocks.multiRouter, () -> {
 					node(NHBlocks.rapidUnloader);
-					node(FastBelts.router[0], () -> {
-						node(FastBelts.distributor[0]);
-						node(FastBelts.router[1], () -> {
-							node(FastBelts.distributor[1]);
-							node(FastBelts.router[2], () -> {
-								node(FastBelts.distributor[2]);
-							});
-						});
-					});
 				});
 				node(NHBlocks.multiSteelItemBridge);
 				node(NHBlocks.multiConduit, () -> {
@@ -181,13 +159,7 @@ public class NHTechTree{
 					node(NHBlocks.multiSteelLiquidBridge);
 				});
 				node(NHBlocks.multiArmorConveyor, () -> {
-					node(NHBlocks.multiConveyor, () -> {
-						node(FastBelts.batch[0], () -> {
-							node(FastBelts.batch[1], () -> {
-								node(FastBelts.batch[2]);
-							});
-						});
-					});
+					node(NHBlocks.multiConveyor);
 				});
 			});
 			
@@ -361,6 +333,7 @@ public class NHTechTree{
 		newhorizon.content.ricochet.RicochetTechTree.loadOtherPlanets();
 		newhorizon.content.tesla.TeslaTechTree.loadOtherPlanets();
 		newhorizon.content.supply.SupplyTechTree.loadOtherPlanets();
+		newhorizon.content.blocks.BaseGameTechTree.loadOtherPlanets();
 		newhorizon.content.siphoner.SiphonerTechTree.loadOtherPlanets();
 		newhorizon.content.fleet.FleetTechTree.loadOtherPlanets();
 	}
