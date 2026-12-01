@@ -50,6 +50,7 @@ public class NHTechTree{
 
 			node(SpecialBlock.nexusCore, () -> {
 				node(ProductionBlocks.resonanceMiningFacility, () -> {
+					node(ProductionBlocks.stackDrill);
 					node(ProductionBlocks.beamMiningFacility, () -> {
 						node(ProductionBlocks.implosionMiningFacility, () -> {
 							node(ProductionBlocks.deliveryModule);

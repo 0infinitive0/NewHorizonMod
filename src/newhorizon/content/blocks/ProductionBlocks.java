@@ -3,7 +3,7 @@ package newhorizon.content.blocks;
 import newhorizon.expand.block.production.drill.*;
 
 public class ProductionBlocks {
-    public static AdaptDrill resonanceMiningFacility, beamMiningFacility, implosionMiningFacility;
+    public static AdaptDrill resonanceMiningFacility, beamMiningFacility, implosionMiningFacility, stackDrill;
 
     public static DrillModule speedModule, refineModule, deliveryModule;
 
@@ -11,6 +11,7 @@ public class ProductionBlocks {
         resonanceMiningFacility = new ResonanceDrill();
         beamMiningFacility = new BeamDrill();
         implosionMiningFacility = new ImplosionDrill();
+        stackDrill = new StackDrill("stack-drill");
 
         speedModule = new SpeedModule();
         refineModule = new RefineModule();
