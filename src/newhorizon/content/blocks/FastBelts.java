@@ -4,12 +4,12 @@ import arc.graphics.Color;
 import arc.graphics.g2d.Lines;
 import arc.math.Interp;
 import arc.math.Mathf;
+import mindustry.content.Items;
 import mindustry.entities.Effect;
 import mindustry.type.Category;
 import mindustry.world.meta.Stat;
 import mindustry.world.meta.StatUnit;
 import newhorizon.content.NHBlocks;
-import newhorizon.content.NHItems;
 import newhorizon.expand.block.distribution.FastConveyor;
 import newhorizon.expand.block.distribution.FastJunction;
 import newhorizon.expand.block.distribution.FastRouter;
@@ -115,13 +115,13 @@ public class FastBelts{
 	/** Ticks an item spends inside a fast junction. */
 	public static final float junctionTime = 4f;
 
-	/** Costs for a tile of tier {@code t}: the Multi-Steel / Iridium Panel belts' items, with a senior processor from the second tier and fusion energy from the third. */
+	/** Costs for a tile of tier {@code t}, all of base game items: titanium and silicon, thorium and plastanium from the second tier, surge alloy and phase fabric from the third. */
 	private static mindustry.type.ItemStack[] cost(int t, boolean batch){
 		int k = batch ? 2 : 1;
 		switch(t){
-			case 0: return with(NHItems.zeta, 2 * k, NHItems.multipleSteel, 2 * k, NHItems.irayrondPanel, k);
-			case 1: return with(NHItems.zeta, 3 * k, NHItems.multipleSteel, 2 * k, NHItems.irayrondPanel, 2 * k, NHItems.seniorProcessor, k);
-			default: return with(NHItems.zeta, 4 * k, NHItems.multipleSteel, 3 * k, NHItems.irayrondPanel, 2 * k, NHItems.seniorProcessor, k, NHItems.fusionEnergy, k);
+			case 0: return with(Items.titanium, 2 * k, Items.silicon, 2 * k, Items.graphite, k);
+			case 1: return with(Items.titanium, 3 * k, Items.silicon, 3 * k, Items.thorium, 2 * k, Items.plastanium, k);
+			default: return with(Items.titanium, 4 * k, Items.silicon, 3 * k, Items.thorium, 3 * k, Items.plastanium, 2 * k, Items.surgeAlloy, k, Items.phaseFabric, k);
 		}
 	}
 }
