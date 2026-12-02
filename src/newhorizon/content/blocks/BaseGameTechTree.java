@@ -16,6 +16,7 @@ public class BaseGameTechTree{
 	public static void loadOtherPlanets(){
 		belts();
 		stackDrill();
+		airDefense();
 	}
 
 	private static TechNode find(UnlockableContent content){
@@ -58,5 +59,12 @@ public class BaseGameTechTree{
 		//Next to the laser drill (thorium is its tier too); the Mega it is fed with has to be known first.
 		TechNode drill = child(find(Blocks.laserDrill), ProductionBlocks.stackDrill);
 		if(drill != null) drill.objectives.add(new Objectives.Research(UnitTypes.mega));
+	}
+
+	private static void airDefense(){
+		if(AirDefenseBlocks.aaMissileBattery == null) return;
+		//The missile battery next to the Ripple's other children, the lure under the Scatter.
+		child(find(Blocks.ripple), AirDefenseBlocks.aaMissileBattery);
+		child(find(Blocks.scatter), AirDefenseBlocks.lureBeacon);
 	}
 }
