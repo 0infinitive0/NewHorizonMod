@@ -41,6 +41,8 @@ public class RicochetBulletType extends BasicBulletType{
 	public float arcStatusDuration = 60f * 3f;
 	/** Ticks of {@link AntiHeal} given to every target hit (the first one too); 0 for none. */
 	public float antiHeal = 0f;
+	/** Ticks of {@link newhorizon.expand.bullets.ShieldStrip} (the shield stripped, its regeneration locked) given to every unit hit, the first one too; 0 for none. */
+	public float stripShield = 0f;
 
 	public RicochetBulletType(float speed, float damage){
 		super(speed, damage);
@@ -51,6 +53,7 @@ public class RicochetBulletType extends BasicBulletType{
 		super.hitEntity(b, entity, health);
 		if(entity instanceof Unit){
 			if(antiHeal > 0f) AntiHeal.apply((Unit)entity, antiHeal);
+			if(stripShield > 0f) newhorizon.expand.bullets.ShieldStrip.strip((Unit)entity, stripShield);
 			startChain(b, (Unit)entity);
 		}
 	}
@@ -121,6 +124,7 @@ public class RicochetBulletType extends BasicBulletType{
 			Unit unit = (Unit)target;
 			if(pierceArmor) unit.damagePierce(dmg); else unit.damage(dmg);
 			if(arcStatus != null) unit.apply(arcStatus, arcStatusDuration);
+			if(stripShield > 0f) newhorizon.expand.bullets.ShieldStrip.strip(unit, stripShield);
 		}else if(target instanceof Building){
 			((Building)target).damage(team, dmg * buildingDamageMultiplier);
 		}
