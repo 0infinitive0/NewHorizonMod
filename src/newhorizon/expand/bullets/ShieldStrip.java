@@ -52,9 +52,13 @@ public class ShieldStrip{
 		return false;
 	}
 
-	/** Strips the unit's shield and locks its regeneration for {@code lockTicks}. Server side. Returns whether it had a shield to strip. */
+	/**
+	 * Strips the unit's shield and locks its regeneration for {@code lockTicks}. Server side. The lock is put on every unit hit, even one with no
+	 * shield at this moment (a Bryde between two pulses of its own Shield Regen Field, a unit next to an enemy one), so that the next gain does not
+	 * come. Returns whether there was a shield to strip.
+	 */
 	public static boolean strip(Unit unit, float lockTicks){
-		if(unit == null || Vars.net.client() || !unit.isAdded() || unit.dead() || !shielded(unit)) return false;
+		if(unit == null || Vars.net.client() || !unit.isAdded() || unit.dead()) return false;
 
 		boolean had = unit.shield > 0f;
 		unit.shield = Math.min(unit.shield, 0f);
