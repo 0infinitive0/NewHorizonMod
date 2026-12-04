@@ -29,7 +29,7 @@ public class NavalDefenseBlocks{
 	public static NavalNukeBulletType nukeMissile;
 	public static ZoneBulletType navalFallout;
 
-	public static final float range = 1000f;
+	public static final float range = 550f;
 
 	public static void load(){
 		stoicWall = new OneHitWall("stoic-wall"){{
@@ -75,7 +75,7 @@ public class NavalDefenseBlocks{
 			health = 5000;
 			armor = 8f;
 			this.range = NavalDefenseBlocks.range;
-			reload = 300f;
+			reload = 480f;
 			rotateSpeed = 1.6f;
 			recoil = 2f;
 			inaccuracy = 0.5f;
