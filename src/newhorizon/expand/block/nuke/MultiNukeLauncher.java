@@ -9,6 +9,7 @@ import arc.math.Mathf;
 import arc.math.geom.Vec2;
 import arc.struct.Seq;
 import arc.util.Time;
+import arc.util.Tmp;
 import arc.util.io.Reads;
 import arc.util.io.Writes;
 import mindustry.Vars;
@@ -49,6 +50,9 @@ public class MultiNukeLauncher extends NukeLauncher{
 	/** Ticks between two nukes of a salvo. */
 	public float salvoDelay = 8f;
 
+	/** The tray one nuke sits in, drawn for every slot. */
+	public arc.graphics.g2d.TextureRegion slotRegion;
+
 	public MultiNukeLauncher(String name){
 		super(name);
 		size = 6;
@@ -63,6 +67,12 @@ public class MultiNukeLauncher extends NukeLauncher{
 			}else if(command == 2) b.upgrade();
 			else if(command == 3) b.simultaneous = !b.simultaneous;
 		});
+	}
+
+	@Override
+	public void load(){
+		super.load();
+		slotRegion = Core.atlas.find(name + "-slot");
 	}
 
 	@Override
@@ -378,12 +388,18 @@ public class MultiNukeLauncher extends NukeLauncher{
 			Draw.rect(region, x, y);
 			drawPayload();
 
-			//An empty cradle for every slot there is room for.
+			//A tray for every slot there is room for, under its nuke: an upgrade adds one, and an empty one is drawn dimmer.
 			Draw.z(Layer.blockOver - 0.1f);
-			Draw.color(Pal.darkestGray, 0.7f);
-			for(int i = stored.size; i < capacity; i++){
+			for(int i = 0; i < capacity; i++){
 				float side = lateral(i), along = longitudinal(i);
-				Draw.rect(Core.atlas.white(), x + Angles.trnsx(angle + 90f, side) + Angles.trnsx(angle, along), y + Angles.trnsy(angle + 90f, side) + Angles.trnsy(angle, along), slotSpacing - 1.5f, rowSpacing - 1.5f, angle - 90f);
+				float sx = x + Angles.trnsx(angle + 90f, side) + Angles.trnsx(angle, along), sy = y + Angles.trnsy(angle + 90f, side) + Angles.trnsy(angle, along);
+				if(slotRegion != null && slotRegion.found()){
+					Draw.color(i < stored.size ? Color.white : Tmp.c1.set(Color.white).mul(0.7f));
+					Draw.rect(slotRegion, sx, sy, slotSpacing - 0.5f, rowSpacing - 0.5f, angle - 90f);
+				}else if(i >= stored.size){
+					Draw.color(Pal.darkestGray, 0.7f);
+					Draw.rect(Core.atlas.white(), sx, sy, slotSpacing - 1.5f, rowSpacing - 1.5f, angle - 90f);
+				}
 			}
 			Draw.color();
 
