@@ -78,13 +78,13 @@ public class SporeContent{
 				//Its own blast kills the Mote that fired it: that death is not a second explosion.
 				if(b.owner instanceof Unit && ((Unit)b.owner).type == sporeMote) exploded.add(((Unit)b.owner).id);
 				super.despawned(b);
-				BlightInfection.infectArea(b.team, b.x, b.y, splashDamageRadius);
+				BlightInfection.infectArea(b.team, b.x, b.y, splashDamageRadius, b.id);
 			}
 
 			@Override
 			public void hit(Bullet b, float x, float y){
 				super.hit(b, x, y);
-				BlightInfection.infectArea(b.team, x, y, splashDamageRadius);
+				BlightInfection.infectArea(b.team, x, y, splashDamageRadius, b.id);
 			}
 		};
 

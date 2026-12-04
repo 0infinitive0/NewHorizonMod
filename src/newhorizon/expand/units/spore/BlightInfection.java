@@ -25,6 +25,8 @@ import newhorizon.content.spore.SporeFx;
 public class BlightInfection{
 	/** One Spore Mote is spawned per this much max health of the dead host. */
 	public static final float healthPerSpawn = 100f;
+	/** The most stacks an infection can have: each blast of the infecting team that reaches the host adds one. */
+	public static final int maxStacks = 10;
 	/** Safety cap, so killing a huge boss cannot flood the world with units. */
 	public static final int maxSpawnPerDeath = 40;
 
@@ -36,6 +38,10 @@ public class BlightInfection{
 		final Team team;
 		/** Only a host that has actually been hurt can be "healed to full". */
 		boolean hurt;
+		/** How many blasts have reached the host (at least 1); its damage over time is that many times Blight's own. */
+		int stacks = 1;
+		/** The bullet of the last blast counted, so that one blast that records the infection twice is one stack. */
+		int lastBlast = -1;
 
 		Infection(Team team){
 			this.team = team;
@@ -54,20 +60,37 @@ public class BlightInfection{
 		return infected.containsKey(unit.id);
 	}
 
-	/** Registers every enemy of {@code source} near the explosion that now carries Blight. */
-	public static void infectArea(Team source, float x, float y, float radius){
+	/** Registers every enemy of {@code source} near the explosion that now carries Blight; {@code blast} is the id of the bullet, so that one blast counts once. */
+	public static void infectArea(Team source, float x, float y, float radius, int blast){
 		if(Vars.net.client()) return;
 		Units.nearbyEnemies(source, x - radius, y - radius, radius * 2f, radius * 2f, unit -> {
 			if(!unit.within(x, y, radius + unit.hitSize / 2f)) return;
-			infect(unit, source);
+			infect(unit, source, blast);
 		});
 	}
 
-	/** Records {@code host} as infected by {@code source}, if it actually carries the status. The first infector wins. */
-	public static void infect(Unit host, Team source){
+	/**
+	 * Records {@code host} as infected by {@code source}, if it actually carries the status. The first infector wins. Every further blast of the same
+	 * team that reaches it adds a stack (up to {@link #maxStacks}), and each stack adds Blight's damage over time again.
+	 */
+	public static void infect(Unit host, Team source, int blast){
 		//Immune units never received the status, so they are not hosts.
 		if(!SporeContent.carriesBlight(host)) return;
-		if(!infected.containsKey(host.id)) infected.put(host.id, new Infection(source));
+		Infection infection = infected.get(host.id);
+		if(infection == null){
+			infection = new Infection(source);
+			infection.lastBlast = blast;
+			infected.put(host.id, infection);
+		}else if(infection.team == source && (blast < 0 || blast != infection.lastBlast) && infection.stacks < maxStacks){
+			infection.stacks++;
+			infection.lastBlast = blast;
+		}
+	}
+
+	/** How many stacks the host's Blight has: 0 if it is not infected. */
+	public static int stacks(Unit host){
+		Infection infection = infected.get(host.id);
+		return infection == null ? 0 : infection.stacks;
 	}
 
 	/** One tick of the bookkeeping (public so a test can drive it). */
@@ -89,6 +112,9 @@ public class BlightInfection{
 					unit.unapply(SporeContent.blight);
 					finished.add(entry.key);
 				}
+				//Blight's own status does the damage of one stack; every stack after the first is added here (after the cure check, so that the
+				//damage of the extra stacks does not take a healed host below full health again).
+				if(entry.value.stacks > 1 && !finished.contains(entry.key)) unit.damageContinuousPierce(SporeContent.blight.damage * (entry.value.stacks - 1));
 			}
 		}
 
