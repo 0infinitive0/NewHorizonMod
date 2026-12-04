@@ -26,7 +26,7 @@ public class BlightInfection{
 	/** One Spore Mote is spawned per this much max health of the dead host. */
 	public static final float healthPerSpawn = 100f;
 	/** The most stacks an infection can have: each blast of the infecting team that reaches the host adds one. */
-	public static final int maxStacks = 10;
+	public static final int maxStacks = 100;
 	/** Safety cap, so killing a huge boss cannot flood the world with units. */
 	public static final int maxSpawnPerDeath = 40;
 
