@@ -77,6 +77,8 @@ public class NavalDefenseBlocks{
 			this.range = NavalDefenseBlocks.range;
 			reload = 480f;
 			rotateSpeed = 1.6f;
+			//water or cryofluid speeds the reload
+			coolant = consumeCoolant(0.3f);
 			recoil = 2f;
 			inaccuracy = 0.5f;
 			maxAmmo = 12;
