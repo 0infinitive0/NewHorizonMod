@@ -27,6 +27,8 @@ public class ZoneBulletType extends BulletType{
 	/** How long a unit keeps the status after leaving. */
 	public float statusTime = 60f * 3f;
 	public Color color = Color.white;
+	/** Spares the units and structures of the bullet's own team (and the derelict ones): the fallout of a nuke that only harms enemies. */
+	public boolean enemiesOnly = false;
 	/** A particle that rises off the ground now and then, and how many appear per tick for each square pixel of the zone. */
 	public mindustry.entities.Effect particle;
 	public float particleDensity = 0.00002f;
@@ -62,6 +64,7 @@ public class ZoneBulletType extends BulletType{
 		}
 		Units.nearby(b.x - r, b.y - r, r * 2f, r * 2f, unit -> {
 			if(unit.dead() || !unit.within(b, r + unit.hitSize / 2f)) return;
+			if(enemiesOnly && (unit.team == b.team || unit.team == mindustry.game.Team.derelict)) return;
 			if(zoneStatus != null) unit.apply(zoneStatus, statusTime);
 			if(unitDps > 0f) unit.damageContinuousPierce(unitDps / 60f);
 			if(unitPercent > 0f) unit.damageContinuousPierce(unit.maxHealth * unitPercent / 60f);
@@ -70,6 +73,7 @@ public class ZoneBulletType extends BulletType{
 		if((buildingDps > 0f || buildingPercent > 0f) && b.timer(1, 10f)){
 			float amount = buildingDps / 6f;
 			Units.nearbyBuildings(b.x, b.y, r, build -> {
+				if(enemiesOnly && (build.team == b.team || build.team == mindustry.game.Team.derelict)) return;
 				if(amount > 0f) build.damage(amount);
 				if(buildingPercent > 0f) build.damagePierce(build.maxHealth * buildingPercent / 6f);
 			});

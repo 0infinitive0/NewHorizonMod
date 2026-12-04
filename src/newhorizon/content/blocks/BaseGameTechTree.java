@@ -17,6 +17,7 @@ public class BaseGameTechTree{
 		belts();
 		stackDrill();
 		airDefense();
+		navalDefense();
 	}
 
 	private static TechNode find(UnlockableContent content){
@@ -66,5 +67,15 @@ public class BaseGameTechTree{
 		//The missile battery next to the Ripple's other children, the lure under the Scatter.
 		child(find(Blocks.ripple), AirDefenseBlocks.aaMissileBattery);
 		child(find(Blocks.scatter), AirDefenseBlocks.lureBeacon);
+	}
+
+	private static void navalDefense(){
+		if(NavalDefenseBlocks.tidebreaker == null) return;
+		child(find(Blocks.plastaniumWall), NavalDefenseBlocks.stoicWall);
+		//The launcher takes radiation nukes, so those are researched first.
+		TechNode launcher = child(find(Blocks.ripple), NavalDefenseBlocks.tidebreaker);
+		if(launcher != null && newhorizon.content.nuke.NukeUnits.radiation != null){
+			launcher.objectives.add(new Objectives.Research(newhorizon.content.nuke.NukeUnits.radiation));
+		}
 	}
 }
