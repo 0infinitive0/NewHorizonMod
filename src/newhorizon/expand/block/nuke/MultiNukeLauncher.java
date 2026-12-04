@@ -46,12 +46,19 @@ public class MultiNukeLauncher extends NukeLauncher{
 	public ItemStack[][] upgradeCosts = {};
 	/** Nukes side by side in the magazine, and the distance between neighbours across and along the heading. */
 	public int columns = 5;
-	public float slotSpacing = 8.5f, rowSpacing = 10f;
+	public float slotSpacing = 6.8f, rowSpacing = 8.8f;
+	/** The nukes in the magazine are drawn at this share of their size, so that the full rack fits inside the launcher. */
+	public float rackScale = 0.75f;
+	/** The radius of the turning ring, in world units, where one light shows for every slot bought. */
+	public float ringRadius = 23f;
+	public Color lightColor = Color.valueOf("6edcff");
 	/** Ticks between two nukes of a salvo. */
 	public float salvoDelay = 8f;
 
 	/** The tray one nuke sits in, drawn for every slot. */
 	public arc.graphics.g2d.TextureRegion slotRegion;
+	/** Four layers drawn over the deck as the magazine grows: one after each quarter of the slots there are to buy (dampers, coils, reinforced corners, trim). */
+	public arc.graphics.g2d.TextureRegion[] stageRegions = new arc.graphics.g2d.TextureRegion[4];
 
 	public MultiNukeLauncher(String name){
 		super(name);
@@ -73,6 +80,7 @@ public class MultiNukeLauncher extends NukeLauncher{
 	public void load(){
 		super.load();
 		slotRegion = Core.atlas.find(name + "-slot");
+		for(int i = 0; i < stageRegions.length; i++) stageRegions[i] = Core.atlas.find(name + "-stage" + (i + 1));
 	}
 
 	@Override
@@ -386,6 +394,11 @@ public class MultiNukeLauncher extends NukeLauncher{
 		@Override
 		public void draw(){
 			Draw.rect(region, x, y);
+			//The deck changes as the magazine is upgraded.
+			int step = Math.max(1, (maxSlots - slots) / stageRegions.length);
+			for(int i = 0; i < stageRegions.length; i++){
+				if(capacity >= slots + step * (i + 1) && stageRegions[i] != null && stageRegions[i].found()) Draw.rect(stageRegions[i], x, y);
+			}
 			drawPayload();
 
 			//A tray for every slot there is room for, under its nuke: an upgrade adds one, and an empty one is drawn dimmer.
@@ -395,7 +408,7 @@ public class MultiNukeLauncher extends NukeLauncher{
 				float sx = x + Angles.trnsx(angle + 90f, side) + Angles.trnsx(angle, along), sy = y + Angles.trnsy(angle + 90f, side) + Angles.trnsy(angle, along);
 				if(slotRegion != null && slotRegion.found()){
 					Draw.color(i < stored.size ? Color.white : Tmp.c1.set(Color.white).mul(0.7f));
-					Draw.rect(slotRegion, sx, sy, slotSpacing - 0.5f, rowSpacing - 0.5f, angle - 90f);
+					Draw.rect(slotRegion, sx, sy, slotRegion.width * Draw.scl, slotRegion.height * Draw.scl, angle - 90f);
 				}else if(i >= stored.size){
 					Draw.color(Pal.darkestGray, 0.7f);
 					Draw.rect(Core.atlas.white(), sx, sy, slotSpacing - 1.5f, rowSpacing - 1.5f, angle - 90f);
@@ -407,8 +420,24 @@ public class MultiNukeLauncher extends NukeLauncher{
 			Draw.z(Layer.blockOver - 0.05f);
 			Draw.rect(topRegion, x, y, angle - 90f);
 
+			//One light on the ring for every slot bought (the empty ones to buy stay dark), filling from the front on both sides.
+			Draw.z(Layer.blockOver + 0.05f);
+			for(int i = 0; i < maxSlots; i++){
+				float off = (i % 2 == 0 ? 1f : -1f) * (9f + 18f * (i / 2));
+				Draw.color(i < capacity ? lightColor : Tmp.c2.set(Pal.darkestGray).a(0.8f));
+				arc.graphics.g2d.Fill.circle(x + Angles.trnsx(angle - off, ringRadius), y + Angles.trnsy(angle - off, ringRadius), 0.7f);
+			}
+			Draw.color();
+
 			Draw.z(Layer.blockOver);
-			for(UnitPayload p : stored) p.draw();
+			for(UnitPayload p : stored){
+				arc.graphics.g2d.TextureRegion icon = p.unit.type.fullIcon;
+				if(icon == null || !icon.found()){
+					p.draw();
+					continue;
+				}
+				Draw.rect(icon, p.x(), p.y(), icon.width * Draw.scl * rackScale, icon.height * Draw.scl * rackScale, p.rotation() - 90f);
+			}
 
 			if(loaded()){
 				Draw.z(Layer.blockOver + 0.2f);
