@@ -72,6 +72,12 @@ public class DefenseField extends Block{
 		@Override
 		public void updateTile(){
 			if(kind != Kind.radar || !active() || !timer(0, 10f)) return;
+			//Shows every enemy cloaked unit in range for a moment: while seen it can be targeted.
+			Units.nearby(x - range, y - range, range * 2f, range * 2f, u -> {
+				if(u.team == team || u.team == mindustry.game.Team.derelict || !u.within(this, range + u.hitSize / 2f)) return;
+				newhorizon.expand.units.stealth.StealthAbility stealth = newhorizon.expand.units.stealth.StealthAbility.of(u);
+				if(stealth != null) stealth.reveal(30f);
+			});
 			//Takes the high altitude off every enemy nuke in range.
 			Units.nearby(x - range, y - range, range * 2f, range * 2f, u -> {
 				if(u.team != team && u.team != mindustry.game.Team.derelict && NukeUnits.isNuke(u.type) && u.within(this, range + u.hitSize / 2f)){

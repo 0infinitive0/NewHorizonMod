@@ -22,6 +22,7 @@ public class NukeContent{
 		newhorizon.expand.units.gravity.GravityFieldAbility.hook();
 		ModularUnits.load();
 		NukeBlocks.load();
+		StealthUnits.load();
 		OmniBlocks.load();
 		//The detected nukes are drawn on the minimap once the game is up.
 		newhorizon.expand.block.nuke.NukeMinimap.hook();

@@ -47,7 +47,7 @@ public class NukeTechTree{
 		child(launcher, NukeBlocks.orbitalLauncher);
 		TechNode radar = child(builder, NukeBlocks.trackingRadar);
 		child(radar, NukeBlocks.longRangeRadar);
-		for(UnlockableContent defence : new UnlockableContent[]{NukeBlocks.cloakProjector, NukeBlocks.decoyBeacon, NukeBlocks.nukeJammer, NukeBlocks.nukeInterceptor, NukeUnits.carrier}){
+		for(UnlockableContent defence : new UnlockableContent[]{NukeBlocks.cloakProjector, NukeBlocks.decoyBeacon, NukeBlocks.nukeJammer, NukeBlocks.nukeInterceptor, NukeUnits.carrier, StealthUnits.veil}){
 			child(builder, defence);
 		}
 		TechNode siphon = null;
