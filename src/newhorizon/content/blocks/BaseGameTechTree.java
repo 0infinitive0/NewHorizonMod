@@ -18,6 +18,7 @@ public class BaseGameTechTree{
 		stackDrill();
 		airDefense();
 		navalDefense();
+		fortress();
 	}
 
 	private static TechNode find(UnlockableContent content){
@@ -77,5 +78,18 @@ public class BaseGameTechTree{
 		if(launcher != null && newhorizon.content.nuke.NukeUnits.radiation != null){
 			launcher.objectives.add(new Objectives.Research(newhorizon.content.nuke.NukeUnits.radiation));
 		}
+	}
+
+	private static void fortress(){
+		if(FortressBlocks.mirrorWall == null) return;
+		child(find(Blocks.plastaniumWall), FortressBlocks.mirrorWall);
+		child(find(Blocks.thoriumWall), FortressBlocks.aegisWall);
+		child(find(Blocks.doorLarge), FortressBlocks.phaseDoor);
+		child(find(Blocks.phaseWall), FortressBlocks.domeWall);
+		child(find(Blocks.surgeWall), FortressBlocks.shockWall);
+		child(find(Blocks.forceProjector), FortressBlocks.shieldWall);
+		child(find(Blocks.forceProjector), FortressBlocks.bastionProjector);
+		child(find(Blocks.mendProjector), FortressBlocks.focusMender);
+		child(find(Blocks.shockMine), FortressBlocks.temporalMine);
 	}
 }

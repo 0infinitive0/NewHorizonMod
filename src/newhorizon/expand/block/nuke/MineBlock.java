@@ -19,7 +19,8 @@ import newhorizon.content.nuke.NukeFx;
 /**
  * A mine, laid by cluster nukes. It does nothing until an enemy ground unit stands on it or it is destroyed by anything, and then it
  * explodes, hurting enemies of its team around it. It costs nothing while it waits: it does not update, the game tells it when a
- * unit is on it. Anything can be built over it.
+ * unit is on it. Anything can be built over it. Enemies never pick it as a target (it is not {@code targetable}), but anything that hits it by
+ * chance still destroys it.
  */
 public class MineBlock extends Block{
 	public float blastRadius = 38f, blastDamage = 130f;
@@ -34,6 +35,8 @@ public class MineBlock extends Block{
 		alwaysReplace = true;
 		rebuildable = false;
 		underBullets = true;
+		//Nothing picks a mine as a target, but whatever reaches it still sets it off.
+		targetable = false;
 		hasShadow = false;
 		createRubble = false;
 		priority = mindustry.entities.TargetPriority.under;

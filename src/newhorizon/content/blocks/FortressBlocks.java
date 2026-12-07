@@ -1,0 +1,144 @@
+package newhorizon.content.blocks;
+
+import arc.graphics.Color;
+import mindustry.content.Fx;
+import mindustry.content.Items;
+import mindustry.entities.bullet.LaserBulletType;
+import mindustry.type.Category;
+import mindustry.type.StatusEffect;
+import mindustry.world.blocks.defense.ForceProjector;
+import newhorizon.expand.block.defence.AegisWall;
+import newhorizon.expand.block.defence.DomeWall;
+import newhorizon.expand.block.defence.FocusMender;
+import newhorizon.expand.block.defence.MirrorWall;
+import newhorizon.expand.block.defence.PhaseDoor;
+import newhorizon.expand.block.defence.ShockWall;
+import newhorizon.expand.block.defence.TemporalMine;
+
+import static mindustry.type.ItemStack.with;
+
+/**
+ * Nine blocks made of base game items, researched in the Serpulo tree: the Mirror Wall (sends lasers back), the Aegis Wall (spends power to soak
+ * damage), the Phase Door (shut to enemies, open to allies), the Dome Wall (also holds flying enemies), the Shield Wall and the Bastion Projector
+ * (shields), the Focus Mender (heals one block, fast), the Shock Wall (knocks enemies away) and the Temporal Mine (freezes and disarms).
+ */
+public class FortressBlocks{
+	public static MirrorWall mirrorWall;
+	public static AegisWall aegisWall;
+	public static PhaseDoor phaseDoor;
+	public static DomeWall domeWall;
+	public static ForceProjector shieldWall, bastionProjector;
+	public static FocusMender focusMender;
+	public static ShockWall shockWall;
+	public static TemporalMine temporalMine;
+
+	/** Holds a flying unit nearly still. */
+	public static StatusEffect domeLock;
+
+	public static void load(){
+		domeLock = new StatusEffect("dome-lock"){{
+			color = Color.valueOf("c7a4ff");
+			speedMultiplier = 0.08f;
+			effect = Fx.none;
+		}};
+
+		mirrorWall = new MirrorWall("mirror-wall"){{
+			requirements(Category.defense, with(Items.plastanium, 20, Items.titanium, 24, Items.silicon, 30, Items.metaglass, 20));
+			size = 2;
+			health = 1900;
+			armor = 4f;
+			beam = new LaserBulletType(0f){{
+				length = 230f;
+				width = 14f;
+				lifetime = 16f;
+				colors = new Color[]{Color.valueOf("7fd8ff").a(0.4f), Color.valueOf("b8ecff"), Color.white};
+				hitEffect = Fx.hitLaserBlast;
+				hitColor = Color.valueOf("7fd8ff");
+				shootEffect = Fx.none;
+				smokeEffect = Fx.none;
+				despawnEffect = Fx.none;
+				collidesAir = true;
+				collidesGround = true;
+			}};
+		}};
+
+		aegisWall = new AegisWall("aegis-wall"){{
+			requirements(Category.defense, with(Items.thorium, 36, Items.silicon, 40, Items.lead, 40, Items.surgeAlloy, 12));
+			size = 2;
+			health = 2600;
+			armor = 6f;
+			capacity = 4000f;
+			consumePower(3f);
+		}};
+
+		phaseDoor = new PhaseDoor("phase-door"){{
+			requirements(Category.defense, with(Items.phaseFabric, 30, Items.silicon, 40, Items.titanium, 24));
+			size = 2;
+			health = 1200;
+		}};
+
+		domeWall = new DomeWall("dome-wall"){{
+			requirements(Category.defense, with(Items.phaseFabric, 30, Items.thorium, 40, Items.silicon, 60, Items.titanium, 40));
+			size = 2;
+			health = 2000;
+			armor = 4f;
+			lock = domeLock;
+			consumePower(1.5f);
+		}};
+
+		shieldWall = new ForceProjector("shield-wall"){{
+			requirements(Category.defense, with(Items.thorium, 80, Items.titanium, 80, Items.silicon, 120, Items.plastanium, 30));
+			size = 2;
+			health = 1800;
+			armor = 8f;
+			radius = 70f;
+			shieldHealth = 1500f;
+			cooldownNormal = 2.5f;
+			cooldownLiquid = 1.6f;
+			cooldownBrokenBase = 0.6f;
+			phaseRadiusBoost = 24f;
+			phaseShieldBoost = 600f;
+			itemConsumer = consumeItem(Items.phaseFabric).boost();
+			consumePower(3f);
+		}};
+
+		bastionProjector = new ForceProjector("bastion-projector"){{
+			requirements(Category.effect, with(Items.surgeAlloy, 160, Items.thorium, 260, Items.silicon, 300, Items.plastanium, 160, Items.phaseFabric, 100));
+			size = 4;
+			health = 2600;
+			armor = 8f;
+			radius = 210f;
+			shieldHealth = 8000f;
+			cooldownNormal = 5f;
+			cooldownLiquid = 4f;
+			cooldownBrokenBase = 3.2f;
+			phaseRadiusBoost = 80f;
+			phaseShieldBoost = 3000f;
+			itemConsumer = consumeItem(Items.phaseFabric).boost();
+			consumePower(10f);
+		}};
+
+		focusMender = new FocusMender("focus-mender"){{
+			requirements(Category.effect, with(Items.titanium, 60, Items.silicon, 80, Items.plastanium, 30, Items.lead, 100));
+			size = 2;
+			health = 700;
+			consumePower(2.5f);
+			consumeItem(Items.silicon).boost();
+		}};
+
+		shockWall = new ShockWall("shock-wall"){{
+			requirements(Category.defense, with(Items.surgeAlloy, 24, Items.thorium, 40, Items.silicon, 60, Items.titanium, 40));
+			size = 2;
+			health = 2400;
+			armor = 4f;
+			consumePower(3f);
+		}};
+
+		temporalMine = new TemporalMine("temporal-mine"){{
+			requirements(Category.effect, with(Items.phaseFabric, 8, Items.silicon, 30, Items.titanium, 20, Items.thorium, 10));
+			health = 60;
+			//The Temporal Lock the temporal nuke uses: no moving, no shooting.
+			lock = newhorizon.content.nuke.NukeStatus.temporalLock;
+		}};
+	}
+}
