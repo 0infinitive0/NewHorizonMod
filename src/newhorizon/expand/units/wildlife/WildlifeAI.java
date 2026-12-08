@@ -170,10 +170,11 @@ public class WildlifeAI extends AIController{
 	}
 
 	private boolean open(float angle){
-		float reach = Math.max(unit.hitSize, 8f);
-		for(int i = 1; i <= 2; i++){
-			float d = reach * i * 0.9f;
-			float px = unit.x + Mathf.cosDeg(angle) * d, py = unit.y + Mathf.sinDeg(angle) * d;
+		//Probes every 4 units (finer than a tile), so a one-tile strip of water or a wall corner is never stepped over.
+		float max = Math.max(unit.hitSize, 8f) * 1.8f;
+		for(float d = 4f; d < max + 4f; d += 4f){
+			float dd = Math.min(d, max);
+			float px = unit.x + Mathf.cosDeg(angle) * dd, py = unit.y + Mathf.sinDeg(angle) * dd;
 			Tile t = Vars.world.tileWorld(px, py);
 			if(t == null || !unit.canPass(t.x, t.y) || t.floor().isDeep() || t.build != null) return false;
 		}

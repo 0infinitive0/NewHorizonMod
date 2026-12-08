@@ -34,6 +34,8 @@ public class Wildlife{
 	public static Team team = Team.derelict;
 	/** The animals only spawn in campaign sectors. */
 	public static boolean campaignOnly = true;
+	/** With no recorded shooter, a kill is credited to the team with the closest unit or block within this distance. */
+	public static float fallbackRange = 40f * tilesize;
 	/** Ticks until the next herd is tried (set again after every try). */
 	public static float spawnTimer = 2400f;
 
@@ -111,13 +113,38 @@ public class Wildlife{
 	static void onDeath(Unit unit){
 		if(!isWild(unit)) return;
 		Team killer = lastHit.remove(unit.id);
-		if(killer == null || killer == unit.team || killer == Team.derelict) return;
+		//Splash damage sends no event, so a splash kill has no recorded shooter: the team with the closest unit or block gets the loot.
+		if(killer == null || killer == unit.team || killer == Team.derelict) killer = closestTeam(unit.x, unit.y, fallbackRange);
+		if(killer == null) return;
 		CoreBlock.CoreBuild core = Vars.state.teams.closestCore(unit.x, unit.y, killer);
 		if(core == null) return;
 		for(ItemStack s : ((WildlifeType)unit.type).rollLoot()){
 			int accepted = core.acceptStack(s.item, s.amount, null);
 			if(accepted > 0) Call.transferItemTo(null, s.item, accepted, unit.x, unit.y, core);
 		}
+	}
+
+	/** The team (with a core) that has the closest unit or building within {@code range} of the point, ignoring the animals and the derelict team; null if none. */
+	public static Team closestTeam(float x, float y, float range){
+		Team[] best = {null};
+		float[] bestD = {range * range};
+		Groups.unit.intersect(x - range, y - range, range * 2f, range * 2f, u -> {
+			if(u.dead() || isWild(u) || u.team == Team.derelict || u.team == team) return;
+			float d = u.dst2(x, y);
+			if(d < bestD[0] && Vars.state.teams.closestCore(x, y, u.team) != null){
+				bestD[0] = d;
+				best[0] = u.team;
+			}
+		});
+		Vars.indexer.allBuildings(x, y, range, b -> {
+			if(b.team == Team.derelict || b.team == team) return;
+			float d = b.dst2(x, y);
+			if(d < bestD[0] && Vars.state.teams.closestCore(x, y, b.team) != null){
+				bestD[0] = d;
+				best[0] = b.team;
+			}
+		});
+		return best[0];
 	}
 
 	// --- spawning ---
