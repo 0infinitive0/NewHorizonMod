@@ -25,7 +25,13 @@ public class WildlifeType extends NHUnitType{
 		}
 	}
 
+	/** Where an animal lives: on the ground, on the water, or in the air. Each habitat has its own cap and its own spawn rule. */
+	public enum Habitat{
+		land, water, air
+	}
+
 	public final Seq<Drop> loot = new Seq<>();
+	public Habitat habitat = Habitat.land;
 	/** How likely this species is to be picked for a new herd, relative to the others. */
 	public float weight = 1f;
 	/** How many animals a herd has when it spawns (both ends included). */

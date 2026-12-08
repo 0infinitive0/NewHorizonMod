@@ -32,6 +32,15 @@ public class WildlifeAI extends AIController{
 	private boolean hasGoal, herdFound;
 	private float wait, goalTimer, herdTimer, scanTimer, fleeTimer, fleeAngle, lastHealth = -1f;
 
+	private boolean air(){
+		return unit.type instanceof WildlifeType && ((WildlifeType)unit.type).habitat == WildlifeType.Habitat.air;
+	}
+
+	/** Flyers cover ground fast, so their herd is spread over a much larger area. */
+	private float reach(){
+		return air() ? 2.5f : 1f;
+	}
+
 	public boolean fleeing(){
 		return fleeTimer > 0f;
 	}
@@ -125,14 +134,15 @@ public class WildlifeAI extends AIController{
 	}
 
 	private void pickGoal(){
-		//Standing still about two times in five.
-		if(Mathf.chance(0.4)){
+		boolean air = unit.type instanceof WildlifeType && ((WildlifeType)unit.type).habitat == WildlifeType.Habitat.air;
+		//Standing still about two times in five (a flyer hovers about one time in ten).
+		if(Mathf.chance(air ? 0.1 : 0.4)){
 			hasGoal = false;
 			wait = Mathf.random(60f, 240f);
 			return;
 		}
-		goal.trns(Mathf.random(360f), Mathf.random(3f, 8f) * tilesize).add(unit);
-		if(herdFound && herd.dst(unit) > herdSlack) goal.lerp(herd, 0.6f);
+		goal.trns(Mathf.random(360f), (air ? Mathf.random(4f, 10f) : Mathf.random(3f, 8f)) * tilesize).add(unit);
+		if(herdFound && herd.dst(unit) > herdSlack * reach()) goal.lerp(herd, 0.6f);
 		hasGoal = true;
 		goalTimer = 480f;
 	}
@@ -140,7 +150,7 @@ public class WildlifeAI extends AIController{
 	private void findHerd(){
 		herdFound = false;
 		float[] sum = new float[3];
-		float r = herdRadius;
+		float r = herdRadius * reach();
 		Groups.unit.intersect(unit.x - r, unit.y - r, r * 2f, r * 2f, u -> {
 			if(u == unit || u.type != unit.type || u.team != unit.team || !u.within(unit, r)) return;
 			sum[0] += u.x;
@@ -169,14 +179,32 @@ public class WildlifeAI extends AIController{
 		return angle + 180f;
 	}
 
+	/** Distance from a world point to the closest map edge. */
+	private static float edge(float x, float y, int w, int h){
+		return Math.min(Math.min(x, y), Math.min(w * tilesize - x, h * tilesize - y));
+	}
+
 	private boolean open(float angle){
-		//Probes every 4 units (finer than a tile), so a one-tile strip of water or a wall corner is never stepped over.
-		float max = Math.max(unit.hitSize, 8f) * 1.8f;
+		WildlifeType.Habitat habitat = unit.type instanceof WildlifeType ? ((WildlifeType)unit.type).habitat : WildlifeType.Habitat.land;
+		//Probes every 4 units (finer than a tile), so a one-tile strip of water or a wall corner is never stepped over. A flyer is fast and
+		//coasts, so it looks further ahead.
+		float max = habitat == WildlifeType.Habitat.air ? Math.max(unit.hitSize * 1.8f, 6f * tilesize) : Math.max(unit.hitSize, 8f) * 1.8f;
+		int w = Vars.world.width(), h = Vars.world.height();
 		for(float d = 4f; d < max + 4f; d += 4f){
 			float dd = Math.min(d, max);
 			float px = unit.x + Mathf.cosDeg(angle) * dd, py = unit.y + Mathf.sinDeg(angle) * dd;
 			Tile t = Vars.world.tileWorld(px, py);
-			if(t == null || !unit.canPass(t.x, t.y) || t.floor().isDeep() || t.build != null) return false;
+			//Everyone keeps off the map edge; a flyer is stopped by nothing else.
+			if(t == null) return false;
+			if(habitat == WildlifeType.Habitat.air){
+				//Within 3 tiles of the edge, heading further towards it is refused; heading away from it is always fine.
+				float margin = 3f * tilesize;
+				if(edge(px, py, w, h) < margin && edge(px, py, w, h) < edge(unit.x, unit.y, w, h)) return false;
+				continue;
+			}
+			if(!unit.canPass(t.x, t.y) || t.build != null) return false;
+			if(habitat == WildlifeType.Habitat.land && t.floor().isDeep()) return false;
+			if(habitat == WildlifeType.Habitat.water && !t.floor().isLiquid) return false;
 		}
 		return true;
 	}

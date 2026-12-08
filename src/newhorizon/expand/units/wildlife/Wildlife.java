@@ -5,9 +5,11 @@ import arc.Events;
 import arc.math.Mathf;
 import arc.math.geom.Vec2;
 import arc.struct.IntMap;
+import arc.struct.IntSeq;
 import arc.struct.Seq;
 import arc.util.Time;
 import mindustry.Vars;
+import mindustry.content.Liquids;
 import mindustry.game.EventType;
 import mindustry.game.Team;
 import mindustry.gen.Bullet;
@@ -28,8 +30,10 @@ import static mindustry.Vars.tilesize;
  * they are shot at, and pay out loot to whoever kills them.
  */
 public class Wildlife{
-	/** Most animals alive at once, all species together. */
+	/** Most animals alive at once in each habitat (land, water, air), all species of it together. */
 	public static final int cap = 20;
+	/** A sector needs at least this many open water tiles (water all around) before water animals spawn in it. */
+	public static final int minWaterTiles = 40;
 	/** The neutral team the animals belong to. */
 	public static Team team = Team.derelict;
 	/** The animals only spawn in campaign sectors. */
@@ -42,6 +46,8 @@ public class Wildlife{
 	/** Animal id -> the team that last hurt it, who gets the loot if it dies. */
 	private static final IntMap<Team> lastHit = new IntMap<>();
 	private static boolean hooked;
+	/** Open water tiles of the current world (x + y * width), found on first use after a world loads. */
+	private static IntSeq waterTiles;
 
 	public static void load(){
 		if(hooked) return;
@@ -59,6 +65,7 @@ public class Wildlife{
 
 	public static void reset(){
 		lastHit.clear();
+		waterTiles = null;
 		spawnTimer = Mathf.random(1800f, 3600f);
 	}
 
@@ -70,11 +77,20 @@ public class Wildlife{
 		return unit != null && unit.type instanceof WildlifeType;
 	}
 
-	/** How many animals are alive. */
+	/** How many animals are alive, all habitats together. */
 	public static int count(){
 		int n = 0;
 		for(Unit u : Groups.unit){
 			if(isWild(u) && !u.dead()) n++;
+		}
+		return n;
+	}
+
+	/** How many animals of one habitat are alive. */
+	public static int count(WildlifeType.Habitat habitat){
+		int n = 0;
+		for(Unit u : Groups.unit){
+			if(isWild(u) && !u.dead() && ((WildlifeType)u.type).habitat == habitat) n++;
 		}
 		return n;
 	}
@@ -156,19 +172,36 @@ public class Wildlife{
 		spawnTimer = spawnHerd() ? Mathf.random(2700f, 5400f) : 600f;
 	}
 
-	/** Spawns one herd of a random species at a random spot, if there is room under the cap and a good spot. Returns whether it did. */
+	/** Spawns one herd in a random habitat that has room and a good spot. Returns whether it did. */
 	public static boolean spawnHerd(){
-		int room = cap - count();
+		WildlifeType.Habitat[] hs = WildlifeType.Habitat.values();
+		//A random order, so no habitat is always tried first.
+		for(int i = hs.length - 1; i > 0; i--){
+			int j = Mathf.random(i);
+			WildlifeType.Habitat tmp = hs[i];
+			hs[i] = hs[j];
+			hs[j] = tmp;
+		}
+		for(WildlifeType.Habitat h : hs){
+			if(spawnHerd(h)) return true;
+		}
+		return false;
+	}
+
+	/** Spawns one herd of a random species of the habitat at a good spot, if the habitat has room under the cap. Returns whether it did. */
+	public static boolean spawnHerd(WildlifeType.Habitat habitat){
+		int room = cap - count(habitat);
 		if(room <= 0) return false;
-		WildlifeType type = pickType();
+		WildlifeType type = pickType(habitat);
 		if(type == null) return false;
-		Vec2 at = findSpawn();
+		Vec2 at = findSpawn(habitat);
 		if(at == null) return false;
 		int n = Math.min(room, Mathf.random(type.herdMin, type.herdMax));
 		for(int i = 0; i < n; i++){
 			float px = at.x + Mathf.range(3f * tilesize), py = at.y + Mathf.range(3f * tilesize);
 			Tile t = Vars.world.tileWorld(px, py);
-			if(t == null || t.solid() || t.floor().isDeep()){
+			boolean ok = t != null && (habitat == WildlifeType.Habitat.air || (habitat == WildlifeType.Habitat.water ? waterOpen(t.x, t.y, 0) : !t.solid() && !t.floor().isLiquid));
+			if(!ok){
 				px = at.x;
 				py = at.y;
 			}
@@ -177,32 +210,70 @@ public class Wildlife{
 		return true;
 	}
 
-	public static WildlifeType pickType(){
+	public static WildlifeType pickType(WildlifeType.Habitat habitat){
 		float total = 0f;
-		for(WildlifeType t : WildlifeUnits.all) total += t.weight;
+		for(WildlifeType t : WildlifeUnits.all){
+			if(t.habitat == habitat) total += t.weight;
+		}
 		if(total <= 0f) return null;
 		float roll = Mathf.random(total);
+		WildlifeType last = null;
 		for(WildlifeType t : WildlifeUnits.all){
+			if(t.habitat != habitat) continue;
+			last = t;
 			roll -= t.weight;
 			if(roll <= 0f) return t;
 		}
-		return WildlifeUnits.all.peek();
+		return last;
 	}
 
-	/** Open ground away from every building (24 tiles, so a herd scattered around the spot is still 20 clear), from the enemy landing zone and from every unit that is not wild, or null after 40 tries. */
-	public static Vec2 findSpawn(){
+	/** A spot for a herd of the habitat, away from every building (24 tiles, so a herd scattered around the spot is still 20 clear), from the enemy landing zone and from every unit that is not wild, or null after 40 tries. */
+	public static Vec2 findSpawn(WildlifeType.Habitat habitat){
 		int margin = 6;
 		int w = Vars.world.width(), h = Vars.world.height();
 		if(w <= margin * 2 || h <= margin * 2) return null;
+		IntSeq water = habitat == WildlifeType.Habitat.water ? water() : null;
+		if(habitat == WildlifeType.Habitat.water && water.size < minWaterTiles) return null;
 		for(int i = 0; i < 40; i++){
-			int tx = Mathf.random(margin, w - margin - 1), ty = Mathf.random(margin, h - margin - 1);
-			Tile t = Vars.world.tile(tx, ty);
-			if(t == null || t.solid() || t.legSolid() || t.build != null || t.floor().isLiquid || t.floor().isDeep()) continue;
+			Tile t;
+			if(water != null){
+				int pos = water.get(Mathf.random(water.size - 1));
+				t = Vars.world.tile(pos % w, pos / w);
+			}else{
+				t = Vars.world.tile(Mathf.random(margin, w - margin - 1), Mathf.random(margin, h - margin - 1));
+			}
+			if(t == null) continue;
+			//Land: open dry ground. Water: the tile list is already open water. Air: anywhere.
+			if(habitat == WildlifeType.Habitat.land && (t.solid() || t.legSolid() || t.build != null || t.floor().isLiquid || t.floor().isDeep())) continue;
 			float wx = t.worldx(), wy = t.worldy();
 			if(nearBuilding(wx, wy, 24f * tilesize) || nearEnemySpawn(wx, wy) || nearStranger(wx, wy, 25f * tilesize)) continue;
 			return new Vec2(wx, wy);
 		}
 		return null;
+	}
+
+	/** Open water of the world: water floors with water on every side within 2 tiles, so a swimmer never starts stranded. Cached until the next world load. */
+	public static IntSeq water(){
+		if(waterTiles != null) return waterTiles;
+		IntSeq out = new IntSeq();
+		int w = Vars.world.width(), h = Vars.world.height();
+		for(int x = 2; x < w - 2; x++){
+			for(int y = 2; y < h - 2; y++){
+				if(waterOpen(x, y, 2)) out.add(x + y * w);
+			}
+		}
+		return waterTiles = out;
+	}
+
+	/** Whether the tile and every tile within {@code reach} of it is free shallow or deep water. */
+	static boolean waterOpen(int tx, int ty, int reach){
+		for(int dx = -reach; dx <= reach; dx++){
+			for(int dy = -reach; dy <= reach; dy++){
+				Tile t = Vars.world.tile(tx + dx, ty + dy);
+				if(t == null || t.solid() || t.build != null || !t.floor().isLiquid || t.floor().liquidDrop != Liquids.water) return false;
+			}
+		}
+		return true;
 	}
 
 	private static boolean nearBuilding(float x, float y, float range){
