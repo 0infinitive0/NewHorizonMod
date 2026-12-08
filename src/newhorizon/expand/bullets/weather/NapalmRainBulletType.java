@@ -1,0 +1,93 @@
+package newhorizon.expand.bullets.weather;
+
+import arc.graphics.Color;
+import arc.math.Mathf;
+import mindustry.Vars;
+import mindustry.content.Fx;
+import mindustry.content.StatusEffects;
+import mindustry.entities.Fires;
+import mindustry.entities.Puddles;
+import mindustry.entities.Units;
+import mindustry.entities.bullet.BulletType;
+import mindustry.game.Team;
+import mindustry.gen.Bullet;
+import mindustry.type.Liquid;
+import mindustry.world.Tile;
+import newhorizon.content.fleet.FleetLiquids;
+
+/**
+ * A local napalm rain. For {@link #duration} ticks drops of napalm fall inside {@link #radius}: enemy units in the circle burn and lose
+ * {@link #unitDps} a second, enemy buildings lose {@link #buildingDps} a second, and the ground gets napalm puddles. The team that cast it is
+ * spared, and nothing is put on the ground within {@link #safeRadius} of one of its buildings, so the napalm cannot start spreading in its base.
+ */
+public class NapalmRainBulletType extends BulletType{
+	public float radius = 144f;
+	public float duration = 60f * 12f;
+	/** Ticks between two drops, and between two rounds of damage. */
+	public float dropInterval = 5f, hurtInterval = 12f;
+	public float unitDps = 24f, buildingDps = 12f;
+	public float puddleAmount = 22f;
+	/** Chance that a drop on an enemy building also starts a fire. */
+	public float fireChance = 0.12f;
+	public float safeRadius = 6f * 8f;
+	public Color color = Color.valueOf("ff8a3a");
+
+	public NapalmRainBulletType(){
+		super(0f, 0f);
+		collides = false;
+		collidesTiles = false;
+		hittable = false;
+		absorbable = false;
+		keepVelocity = false;
+		hitEffect = despawnEffect = Fx.none;
+		rangeOverride = 60f;
+	}
+
+	@Override
+	public void init(){
+		super.init();
+		lifetime = duration;
+	}
+
+	@Override
+	public void update(Bullet b){
+		super.update(b);
+		if(Vars.net.client() || b.time < 40f || b.time > duration - 30f) return;
+		if(b.timer.get(0, dropInterval)) drop(b);
+		if(b.timer.get(1, hurtInterval)) burn(b);
+	}
+
+	/** Whether napalm may be put on this spot: open ground, with none of the caster's buildings close. */
+	public boolean safe(Bullet b, Tile t){
+		if(t == null || t.solid()) return false;
+		boolean[] own = {false};
+		Vars.indexer.eachBlock(b.team, t.worldx(), t.worldy(), safeRadius, bd -> true, bd -> own[0] = true);
+		return !own[0];
+	}
+
+	protected void drop(Bullet b){
+		float a = Mathf.random(360f), d = Mathf.sqrt(Mathf.random()) * radius;
+		Tile t = Vars.world.tileWorld(b.x + Mathf.cosDeg(a) * d, b.y + Mathf.sinDeg(a) * d);
+		if(!safe(b, t)) return;
+		Liquid napalm = FleetLiquids.napalm;
+		if(napalm != null) Puddles.deposit(t, napalm, puddleAmount);
+		if(t.build != null && t.build.team != b.team && t.build.team != Team.derelict && Mathf.chance(fireChance)) Fires.create(t);
+	}
+
+	protected void burn(Bullet b){
+		float dt = hurtInterval / 60f;
+		Units.nearbyEnemies(b.team, b.x - radius, b.y - radius, radius * 2f, radius * 2f, u -> {
+			if(u.dead() || u.team == Team.derelict || !u.within(b, radius + u.hitSize / 2f)) return;
+			u.apply(StatusEffects.burning, 60f * 3f);
+			u.damagePierce(unitDps * dt);
+		});
+		Vars.indexer.allBuildings(b.x, b.y, radius, bd -> {
+			if(bd.team != b.team && bd.team != Team.derelict) bd.damage(b.team, buildingDps * dt);
+		});
+	}
+
+	@Override
+	public void draw(Bullet b){
+		WeatherDraw.cloud(b, radius, duration, color);
+	}
+}

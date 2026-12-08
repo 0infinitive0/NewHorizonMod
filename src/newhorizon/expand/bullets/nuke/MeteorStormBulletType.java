@@ -33,6 +33,10 @@ public class MeteorStormBulletType extends BulletType{
 	public float duration = 60f * 10f, interval = 12f, fall = 48f;
 	public float impactRadius = 34f, impactDamage = 450f;
 	public Color color = Color.valueOf("d9822b");
+	/** The nuke's storm hurts everyone under it; set this and the meteors spare the team that fired them (the Weather Crafter's). */
+	public boolean enemiesOnly;
+	/** If set, a dark storm cloud with rain streaks of this colour is drawn over the area. */
+	public Color cloud;
 
 	public MeteorStormBulletType(){
 		super(0f, 0f);
@@ -81,11 +85,12 @@ public class MeteorStormBulletType extends BulletType{
 		Sounds.explosion.at(at[0], at[1], 0.6f, 1.2f + (i % 5) * 0.08f);
 		if(Vars.net.client()) return;
 		//Not through walls: a wall in the way takes it.
-		Damage.damage(Team.derelict, at[0], at[1], impactRadius, impactDamage, false, false, true);
+		Damage.damage(enemiesOnly ? b.team : Team.derelict, at[0], at[1], impactRadius, impactDamage, false, false, true);
 	}
 
 	@Override
 	public void draw(Bullet b){
+		if(cloud != null) newhorizon.expand.bullets.weather.WeatherDraw.cloud(b, radius, lifetime, cloud);
 		int n = count();
 		int first = Math.max(0, (int)((b.time - fall) / interval) + (b.time - fall >= 0f ? 1 : 0));
 		int last = Math.min(n - 1, (int)(b.time / interval));

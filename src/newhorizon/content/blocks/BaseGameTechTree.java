@@ -91,5 +91,6 @@ public class BaseGameTechTree{
 		child(find(Blocks.forceProjector), FortressBlocks.bastionProjector);
 		child(find(Blocks.mendProjector), FortressBlocks.focusMender);
 		child(find(Blocks.shockMine), FortressBlocks.temporalMine);
+		child(find(Blocks.shockMine), newhorizon.content.blocks.WeatherBlocks.blightMine);
 	}
 }

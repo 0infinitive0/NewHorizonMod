@@ -12,6 +12,7 @@ import arc.util.Time;
 import arc.util.Tmp;
 import mindustry.Vars;
 import mindustry.game.EventType;
+import mindustry.gen.Building;
 import mindustry.graphics.Layer;
 import mindustry.input.Binding;
 import newhorizon.expand.units.nuke.NukeDefense;
@@ -22,7 +23,10 @@ import newhorizon.expand.units.nuke.NukeDefense;
  * a right click cancels. Only one launcher waits at a time.
  */
 public class NukeTargeting{
-	private static NukeLauncher.NukeLauncherBuild pending;
+	/** The block waiting for a target: a Nuke Launcher, or any block that takes a {@code Vec2} configuration (the Weather Crafter). */
+	private static Building pending;
+	/** How far from the block a target may be picked; zero or less means anywhere. */
+	private static float pendingRange;
 	private static long startFrame;
 	private static boolean hooked;
 	/** A press that may turn out to be a drag, and where it began on the screen. */
@@ -33,6 +37,11 @@ public class NukeTargeting{
 	private static final float dragThreshold = 12f;
 
 	public static void begin(NukeLauncher.NukeLauncherBuild launcher){
+		begin(launcher, -1f);
+	}
+
+	/** Starts picking a point on the map for {@code block}: a click sends it as a {@code Vec2} configuration, within {@code range} of the block if that is above zero. */
+	public static void begin(Building block, float range){
 		if(Vars.headless) return;
 		if(!hooked){
 			hooked = true;
@@ -43,7 +52,8 @@ public class NukeTargeting{
 		//Locks the player's own controls while a target is being picked: the movement keys pan the camera instead of moving the unit, and the
 		//camera stops following the unit.
 		if(!Vars.control.input.inputLocks.contains(lock)) Vars.control.input.inputLocks.add(lock);
-		pending = launcher;
+		pending = block;
+		pendingRange = range;
 		touching = dragged = false;
 		startFrame = Core.graphics.getFrameId();
 		Vars.control.input.config.hideConfig();
@@ -99,6 +109,10 @@ public class NukeTargeting{
 			touching = false;
 			if(!dragged && !Core.scene.hasMouse()){
 				Vec2 world = Core.input.mouseWorld();
+				if(pendingRange > 0f && pending.dst(world.x, world.y) > pendingRange){
+					Vars.ui.showInfoToast(Core.bundle.get("nh.weather.toofar"), 3f);
+					return;
+				}
 				if(NukeDefense.cloaked(pending.team, world.x, world.y)){
 					//Hidden by an enemy cloak: it cannot be targeted, keep picking.
 					Vars.ui.showInfoToast(Core.bundle.get("nh.nuke.cloaked"), 3f);
@@ -115,7 +129,13 @@ public class NukeTargeting{
 		if(pending == null || !pending.isValid() || touching && dragged) return;
 		Vec2 world = Core.input.mouseWorld();
 		Draw.z(Layer.overlayUI);
-		Draw.color(NukeDefense.cloaked(pending.team, world.x, world.y) ? Color.gray : Color.scarlet, 0.8f);
+		boolean tooFar = pendingRange > 0f && pending.dst(world.x, world.y) > pendingRange;
+		if(pendingRange > 0f){
+			Draw.color(Color.white, 0.35f);
+			Lines.stroke(1.2f);
+			Lines.circle(pending.x, pending.y, pendingRange);
+		}
+		Draw.color(tooFar || NukeDefense.cloaked(pending.team, world.x, world.y) ? Color.gray : Color.scarlet, 0.8f);
 		Lines.stroke(1.5f);
 		Lines.dashLine(pending.x, pending.y, world.x, world.y, (int)(pending.dst(world.x, world.y) / 14f));
 		Lines.circle(world.x, world.y, 14f);

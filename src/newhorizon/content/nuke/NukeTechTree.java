@@ -44,7 +44,8 @@ public class NukeTechTree{
 	private static void fill(TechNode builder){
 		TechNode launcher = child(builder, NukeBlocks.nukeLauncher);
 		child(launcher, NukeBlocks.multiNukeLauncher);
-		child(launcher, NukeBlocks.orbitalLauncher);
+		TechNode orbital = child(launcher, NukeBlocks.orbitalLauncher);
+		child(orbital, newhorizon.content.blocks.WeatherBlocks.weatherCrafter);
 		TechNode radar = child(builder, NukeBlocks.trackingRadar);
 		child(radar, NukeBlocks.longRangeRadar);
 		for(UnlockableContent defence : new UnlockableContent[]{NukeBlocks.cloakProjector, NukeBlocks.decoyBeacon, NukeBlocks.nukeJammer, NukeBlocks.nukeInterceptor, NukeUnits.carrier, StealthUnits.veil}){
