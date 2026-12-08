@@ -17,6 +17,7 @@ import mindustry.entities.Units;
 import mindustry.entities.bullet.BulletType;
 import mindustry.game.Team;
 import mindustry.gen.Bullet;
+import mindustry.gen.Call;
 import arc.math.geom.Position;
 import mindustry.gen.Sounds;
 import mindustry.graphics.Drawf;
@@ -39,26 +40,8 @@ public class LightningStormBulletType extends BulletType{
 	public StatusEffect shock = StatusEffects.shocked;
 	public Color color = Color.valueOf("a9d8ff");
 
-	/** A bolt from the cloud to the ground; the rotation is the height it falls from. */
-	public static final Effect strike = new Effect(16f, 500f, e -> {
-		Rand r = new Rand(e.id);
-		float top = e.rotation;
-		Draw.color(Color.white, e.color, e.fin());
-		Lines.stroke(2.6f * e.fout() + 0.6f);
-		float px = e.x + r.range(30f), py = e.y + top;
-		int steps = 9;
-		for(int i = 1; i <= steps; i++){
-			float t = i / (float)steps;
-			float nx = Mathf.lerp(e.x + (px - e.x), e.x, t) + (i == steps ? 0f : r.range(9f));
-			float ny = Mathf.lerp(e.y + top, e.y, t);
-			Lines.line(px, py, nx, ny);
-			px = nx;
-			py = ny;
-		}
-		Draw.color(e.color, 0.55f * e.fout());
-		Fill.circle(e.x, e.y, 9f + 12f * e.fin());
-		Drawf.light(e.x, e.y, 90f * e.fout(), e.color, 0.8f);
-	});
+	/** How the storm looks (the cloud and the rain); the bolts themselves are {@link WeatherFx#bolt}. */
+	public WeatherLook look;
 
 	public LightningStormBulletType(){
 		super(0f, 0f);
@@ -95,10 +78,11 @@ public class LightningStormBulletType extends BulletType{
 			tx = b.x + Mathf.cosDeg(a) * d;
 			ty = b.y + Mathf.sinDeg(a) * d;
 		}
-		strike.at(tx, ty, 230f, color);
-		Effect.shake(2.5f, 10f, tx, ty);
-		Sounds.shootArc.at(tx, ty, 1.1f, 0.7f);
+		//Only the server picks a bolt; its look is sent to every machine, so what is seen is what did the damage.
 		if(Vars.net.client()) return;
+		Call.effect(WeatherFx.bolt, tx, ty, 230f, color);
+		Call.effect(WeatherFx.thunder, tx, ty, 0f, color);
+		Call.effect(WeatherFx.scorch, tx, ty, blastRadius * 0.7f, color);
 
 		Damage.damage(b.team, tx, ty, blastRadius, boltDamage, false, true, true);
 		Units.nearbyEnemies(b.team, tx - blastRadius, ty - blastRadius, blastRadius * 2f, blastRadius * 2f, u -> {
@@ -123,6 +107,6 @@ public class LightningStormBulletType extends BulletType{
 
 	@Override
 	public void draw(Bullet b){
-		WeatherDraw.cloud(b, radius, duration, color);
+		WeatherDraw.cloud(b, radius, duration, look);
 	}
 }

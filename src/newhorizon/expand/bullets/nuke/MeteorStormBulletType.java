@@ -35,8 +35,8 @@ public class MeteorStormBulletType extends BulletType{
 	public Color color = Color.valueOf("d9822b");
 	/** The nuke's storm hurts everyone under it; set this and the meteors spare the team that fired them (the Weather Crafter's). */
 	public boolean enemiesOnly;
-	/** If set, a dark storm cloud with rain streaks of this colour is drawn over the area. */
-	public Color cloud;
+	/** If set, the storm is drawn as a weather event (a cloud, embers, smoke trails, scorch marks); left empty the shower looks as the nuke's does. */
+	public newhorizon.expand.bullets.weather.WeatherLook look;
 
 	public MeteorStormBulletType(){
 		super(0f, 0f);
@@ -82,6 +82,10 @@ public class MeteorStormBulletType extends BulletType{
 		float[] at = spot(b, i);
 		NukeFx.meteorImpact.at(at[0], at[1], impactRadius, color);
 		Effect.shake(4f, 18f, at[0], at[1]);
+		if(look != null){
+			newhorizon.expand.bullets.weather.WeatherFx.meteorLand.at(at[0], at[1], impactRadius, color);
+			newhorizon.expand.bullets.weather.WeatherFx.scorch.at(at[0], at[1], impactRadius, color);
+		}
 		Sounds.explosion.at(at[0], at[1], 0.6f, 1.2f + (i % 5) * 0.08f);
 		if(Vars.net.client()) return;
 		//Not through walls: a wall in the way takes it.
@@ -90,7 +94,7 @@ public class MeteorStormBulletType extends BulletType{
 
 	@Override
 	public void draw(Bullet b){
-		if(cloud != null) newhorizon.expand.bullets.weather.WeatherDraw.cloud(b, radius, lifetime, cloud);
+		if(look != null) newhorizon.expand.bullets.weather.WeatherDraw.cloud(b, radius, lifetime, look);
 		int n = count();
 		int first = Math.max(0, (int)((b.time - fall) / interval) + (b.time - fall >= 0f ? 1 : 0));
 		int last = Math.min(n - 1, (int)(b.time / interval));
@@ -103,6 +107,8 @@ public class MeteorStormBulletType extends BulletType{
 			float angle = 115f + rand.range(22f), height = 250f * (1f - t) * (1f - t * 0.2f);
 			float mx = at[0] + Mathf.cosDeg(angle) * height, my = at[1] + Mathf.sinDeg(angle) * height;
 			float size = 5f + 6f * t + rand.random(0f, 3f);
+			//In a weather event the meteor comes out of the cloud: it fades in over its first fifth.
+			float out = look != null ? Mathf.curve(t, 0f, 0.2f) : 1f;
 
 			//On the ground: the warning ring and the shadow, growing.
 			Draw.z(Layer.debris + 1f);
@@ -118,15 +124,24 @@ public class MeteorStormBulletType extends BulletType{
 			for(int k = 0; k < 6; k++){
 				float f = k / 6f;
 				Draw.color(Color.white, color, f);
-				Draw.alpha(0.85f * (1f - f));
+				Draw.alpha(0.85f * (1f - f) * out);
 				Fill.circle(mx + Mathf.cosDeg(angle) * tail * f, my + Mathf.sinDeg(angle) * tail * f, size * (1f - f * 0.6f));
 			}
+			if(look != null && out > 0.01f){
+				//A long trail of smoke behind the fire, drawn from the meteor's path alone.
+				for(int k = 0; k < 9; k++){
+					float f = k / 9f;
+					Draw.color(Color.gray, Color.darkGray, f);
+					Draw.alpha(0.3f * (1f - f) * out);
+					Fill.circle(mx + Mathf.cosDeg(angle) * (tail + f * tail * 2.2f), my + Mathf.sinDeg(angle) * (tail + f * tail * 2.2f), size * (0.8f + f * 0.9f));
+				}
+			}
 			Drawf.light(mx, my, size * 5f, color, 0.6f);
-			Draw.color(Color.valueOf("5a4636"));
+			Draw.color(Color.valueOf("5a4636"), out);
 			Fill.circle(mx, my, size);
-			Draw.color(Color.valueOf("2d2118"));
+			Draw.color(Color.valueOf("2d2118"), out);
 			Fill.circle(mx - size * 0.25f, my - size * 0.2f, size * 0.55f);
-			Draw.color(color, 0.9f);
+			Draw.color(color, 0.9f * out);
 			Lines.stroke(1.2f);
 			Lines.circle(mx, my, size * 1.05f);
 		}

@@ -44,6 +44,8 @@ public class WeatherCrafter extends Block{
 	public float cooldownTime = 60f * 60f * 3f;
 	/** The abilities, in the order of the buttons; {@link #storms}, {@link #icons} and {@link #labels} line up with it. */
 	public BulletType[] storms = {};
+	/** How each ability looks (its colour tints the beam), lined up with {@link #storms}. */
+	public newhorizon.expand.bullets.weather.WeatherLook[] looks = new newhorizon.expand.bullets.weather.WeatherLook[3];
 	public String[] labels = {"meteor", "lightning", "napalm"};
 	public TextureRegion[] icons = new TextureRegion[3];
 	public TextureRegion topRegion;
@@ -119,6 +121,7 @@ public class WeatherCrafter extends Block{
 			cooldown = cooldownTime;
 			charge = 1f;
 			storms[selected].create(this, team, spot.x, spot.y, 0f);
+			newhorizon.expand.bullets.weather.WeatherFx.beam.at(x, y, 0f, looks[selected] == null ? glow : looks[selected].glow, new Vec2(spot));
 			Sounds.explosion.at(spot.x, spot.y, 0.9f);
 		}
 

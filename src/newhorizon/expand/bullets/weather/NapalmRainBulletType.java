@@ -31,6 +31,8 @@ public class NapalmRainBulletType extends BulletType{
 	public float fireChance = 0.12f;
 	public float safeRadius = 6f * 8f;
 	public Color color = Color.valueOf("ff8a3a");
+	/** How the storm looks (the cloud, the drops and the embers). */
+	public WeatherLook look;
 
 	public NapalmRainBulletType(){
 		super(0f, 0f);
@@ -52,6 +54,11 @@ public class NapalmRainBulletType extends BulletType{
 	@Override
 	public void update(Bullet b){
 		super.update(b);
+		//Drops landing are only for show, and are seen on every side.
+		if(look != null && b.time > WeatherDraw.formStart + 30f && b.time < duration - WeatherDraw.clearTime + 30f && b.timer.get(2, 3f)){
+			float a = Mathf.random(360f), d = Mathf.sqrt(Mathf.random()) * radius;
+			WeatherFx.dropSplash.at(b.x + Mathf.cosDeg(a) * d, b.y + Mathf.sinDeg(a) * d, 0f, color);
+		}
 		if(Vars.net.client() || b.time < 40f || b.time > duration - 30f) return;
 		if(b.timer.get(0, dropInterval)) drop(b);
 		if(b.timer.get(1, hurtInterval)) burn(b);
@@ -88,6 +95,6 @@ public class NapalmRainBulletType extends BulletType{
 
 	@Override
 	public void draw(Bullet b){
-		WeatherDraw.cloud(b, radius, duration, color);
+		WeatherDraw.cloud(b, radius, duration, look);
 	}
 }
