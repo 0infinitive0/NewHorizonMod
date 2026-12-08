@@ -30,7 +30,7 @@ import newhorizon.expand.block.nuke.NukeTargeting;
 import static mindustry.Vars.tilesize;
 
 /**
- * Makes weather on a spot of the map. Its menu has one button per ability (Meteor Strike, Lightning Storm, Napalm Rain); a button closes the
+ * Makes weather on a spot of the map. Its menu has one button per ability (Meteor Strike, Lightning Storm, Napalm Rain, Tornado, Earthquake, Blizzard); a button closes the
  * menu and starts picking a spot (see {@link NukeTargeting}), and a click within {@link #range} fires that ability there. Every ability shares one
  * cooldown, {@link #cooldownTime}, that starts when any of them is used. It needs power to fire.
  *
@@ -45,9 +45,9 @@ public class WeatherCrafter extends Block{
 	/** The abilities, in the order of the buttons; {@link #storms}, {@link #icons} and {@link #labels} line up with it. */
 	public BulletType[] storms = {};
 	/** How each ability looks (its colour tints the beam), lined up with {@link #storms}. */
-	public newhorizon.expand.bullets.weather.WeatherLook[] looks = new newhorizon.expand.bullets.weather.WeatherLook[3];
-	public String[] labels = {"meteor", "lightning", "napalm"};
-	public TextureRegion[] icons = new TextureRegion[3];
+	public newhorizon.expand.bullets.weather.WeatherLook[] looks = new newhorizon.expand.bullets.weather.WeatherLook[6];
+	public String[] labels = {"meteor", "lightning", "napalm", "tornado", "earthquake", "blizzard"};
+	public TextureRegion[] icons = new TextureRegion[6];
 	public TextureRegion topRegion;
 	public Color glow = Color.valueOf("8fd3ff");
 
@@ -120,7 +120,8 @@ public class WeatherCrafter extends Block{
 			if(spot == null || dst(spot.x, spot.y) > range) return;
 			cooldown = cooldownTime;
 			charge = 1f;
-			storms[selected].create(this, team, spot.x, spot.y, 0f);
+			//The heading (the tornado walks that way) comes from the spot alone, so that every machine agrees on it.
+			storms[selected].create(this, team, spot.x, spot.y, Mathf.mod(spot.x * 13f + spot.y * 7f, 360f));
 			newhorizon.expand.bullets.weather.WeatherFx.beam.at(x, y, 0f, looks[selected] == null ? glow : looks[selected].glow, new Vec2(spot));
 			Sounds.explosion.at(spot.x, spot.y, 0.9f);
 		}

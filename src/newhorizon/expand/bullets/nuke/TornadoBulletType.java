@@ -48,6 +48,10 @@ public class TornadoBulletType extends BulletType{
 	public float lightningDamage = 32f;
 	public int lightningLength = 22;
 	public Color color = Color.valueOf("9bb7d4"), lightningColor = Color.valueOf("d9e8ff");
+	/** The nuke's tornado takes everyone; set this and it leaves the team that made it (the Weather Crafter's) alone, and its lightning spares that team too. */
+	public boolean enemiesOnly;
+	/** If set, a storm cloud is drawn over the funnel (the Weather Crafter's). */
+	public newhorizon.expand.bullets.weather.WeatherLook look;
 
 	/** The three stages a carried unit goes through. */
 	public static final int PULL = 0, SWING = 1, FLING = 2;
@@ -109,7 +113,7 @@ public class TornadoBulletType extends BulletType{
 		if(!Vars.net.client()){
 			//Everything in reach burns, and anything free that is light enough is caught.
 			Units.nearby(b.x - r, b.y - r, r * 2f, r * 2f, u -> {
-				if(u.dead() || !u.within(b, r + u.hitSize / 2f)) return;
+				if(u.dead() || !u.within(b, r + u.hitSize / 2f) || spared(b, u.team)) return;
 				if(dps > 0f) u.damageContinuousPierce(dps / 60f);
 				if(!s.caught.containsKey(u.id)) tryCatch(b, s, u);
 			});
@@ -118,6 +122,7 @@ public class TornadoBulletType extends BulletType{
 			if(buildingDps > 0f && b.timer(1, 10f)){
 				float rr = r;
 				Units.nearbyBuildings(b.x, b.y, rr, build -> {
+					if(spared(b, build.team)) return;
 					float f = Mathf.clamp(build.dst(b) / Math.max(rr, 1f));
 					build.damage(buildingDps / 6f * Mathf.lerp(1.5f, 0.5f, f));
 				});
@@ -141,6 +146,11 @@ public class TornadoBulletType extends BulletType{
 			s.lightning = Mathf.random(24f, 70f);
 			strike(b, s);
 		}
+	}
+
+	/** Whether the tornado leaves this team alone: only when it is set to hit enemies, and then its own team and the neutral one. */
+	protected boolean spared(Bullet b, Team team){
+		return enemiesOnly && (team == b.team || team == Team.derelict);
 	}
 
 	/** Catches a free unit, unless it was only just thrown or is too heavy: those are only pulled a little. */
@@ -224,7 +234,7 @@ public class TornadoBulletType extends BulletType{
 				}
 			}
 		}
-		Lightning.create(Team.derelict, lightningColor, lightningDamage, b.x, b.y, angle, lightningLength);
+		Lightning.create(enemiesOnly ? b.team : Team.derelict, lightningColor, lightningDamage, b.x, b.y, angle, lightningLength);
 	}
 
 	@Override
@@ -245,6 +255,7 @@ public class TornadoBulletType extends BulletType{
 
 	@Override
 	public void draw(Bullet b){
+		if(look != null) newhorizon.expand.bullets.weather.WeatherDraw.cloud(b, radius, lifetime, look);
 		float power = strength(b);
 		float r = radius * power;
 		Draw.z(Layer.effect + 0.5f);

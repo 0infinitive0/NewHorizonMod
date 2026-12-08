@@ -5,7 +5,7 @@ import arc.graphics.Color;
 /** How one kind of storm looks: the colours of its cloud and what falls out of it. Drawn by {@link WeatherDraw}. */
 public class WeatherLook{
 	public enum Fall{
-		none, streaks, embers, drops
+		none, streaks, embers, drops, flakes
 	}
 
 	/** The body of the cloud, its dark tone. */
@@ -21,6 +21,8 @@ public class WeatherLook{
 	public float glowAlpha = 0.15f, pulsePeriod = 0f;
 	/** Embers that rise from the ground under the cloud, and a glow on that ground. */
 	public boolean risingEmbers, groundGlow;
+	/** A pale frost on the ground under the cloud, and a low white haze drifting through it. */
+	public boolean frost, haze;
 
 	public WeatherLook(){
 	}

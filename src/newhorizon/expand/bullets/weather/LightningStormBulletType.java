@@ -38,6 +38,8 @@ public class LightningStormBulletType extends BulletType{
 	public float chainDamage = 22f;
 	public int chainLength = 12;
 	public StatusEffect shock = StatusEffects.shocked;
+	/** How long Wet lasts after the last time a unit was in the storm, in ticks. */
+	public float wetTime = 60f * 4f;
 	public Color color = Color.valueOf("a9d8ff");
 
 	/** How the storm looks (the cloud and the rain); the bolts themselves are {@link WeatherFx#bolt}. */
@@ -64,6 +66,14 @@ public class LightningStormBulletType extends BulletType{
 	public void update(Bullet b){
 		super.update(b);
 		if(b.timer.get(0, interval) && b.time > 30f && b.time < duration - 20f) bolt(b);
+		if(!Vars.net.client() && b.time > 30f && b.time < duration - 20f && b.timer.get(1, 12f)) soak(b);
+	}
+
+	/** Everything enemy in the circle, struck or not, is wet while it is in the storm (and for a few seconds after): a wet unit takes more from a shock. */
+	protected void soak(Bullet b){
+		Units.nearbyEnemies(b.team, b.x - radius - 16f, b.y - radius - 16f, radius * 2f + 32f, radius * 2f + 32f, u -> {
+			if(!u.dead() && u.team != Team.derelict && u.within(b, radius + u.hitSize / 2f)) u.apply(StatusEffects.wet, wetTime);
+		});
 	}
 
 	/** One bolt: a target is picked here (the same on every machine would need the same random numbers, so only the server does the damage). */

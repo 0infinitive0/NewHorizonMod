@@ -7,6 +7,9 @@ import newhorizon.content.nuke.NukeBullets;
 import newhorizon.expand.block.defence.BlightMine;
 import newhorizon.expand.block.weather.WeatherCrafter;
 import newhorizon.expand.bullets.nuke.MeteorStormBulletType;
+import newhorizon.expand.bullets.nuke.QuakeBulletType;
+import newhorizon.expand.bullets.nuke.TornadoBulletType;
+import newhorizon.expand.bullets.weather.BlizzardBulletType;
 import newhorizon.expand.bullets.weather.LightningStormBulletType;
 import newhorizon.expand.bullets.weather.NapalmRainBulletType;
 import newhorizon.expand.bullets.weather.WeatherLook;
@@ -24,7 +27,10 @@ public class WeatherBlocks{
 	public static WeatherCrafter weatherCrafter;
 	public static BlightMine blightMine;
 
-	public static WeatherLook meteorLook, lightningLook, napalmLook;
+	public static WeatherLook meteorLook, lightningLook, napalmLook, tornadoLook, quakeLook, blizzardLook;
+	public static TornadoBulletType tornado;
+	public static QuakeBulletType quake;
+	public static BlizzardBulletType blizzard;
 
 	public static void load(){
 		//Ember sky: a dark brown cloud with a hot underside that pulses as each meteor leaves it, and ash and embers drifting down.
@@ -44,6 +50,17 @@ public class WeatherBlocks{
 		napalmLook.groundGlow = true;
 
 		//Eight seconds of meteors over 18 tiles, one every 12 ticks, each a 34-wide blast of 450.
+		//Tornado: a grey storm cloud over the funnel. Earthquake: only its casting circle is used (the quake draws its own cracks). Blizzard: a pale cloud,
+		//snow blown by a strong wind, frost on the ground and a low haze.
+		tornadoLook = new WeatherLook(Color.valueOf("4b5563"), Color.valueOf("b7c4d6"), Color.valueOf("d9e8ff"), WeatherLook.Fall.none);
+		tornadoLook.glowAlpha = 0f;
+		quakeLook = new WeatherLook(Color.valueOf("5a4636"), Color.valueOf("c49a6c"), Color.valueOf("b08968"), WeatherLook.Fall.none);
+		blizzardLook = new WeatherLook(Color.valueOf("7f93a8"), Color.valueOf("cfeaff"), Color.valueOf("ffffff"), WeatherLook.Fall.flakes);
+		blizzardLook.wind = 0.6f;
+		blizzardLook.glowAlpha = 0.1f;
+		blizzardLook.frost = true;
+		blizzardLook.haze = true;
+
 		meteorStrike = new MeteorStormBulletType(){{
 			radius = 144f;
 			duration = 60f * 8f;
@@ -61,13 +78,35 @@ public class WeatherBlocks{
 		napalmRain = new NapalmRainBulletType();
 		napalmRain.look = napalmLook;
 
+		tornado = new TornadoBulletType(){{
+			radius = 130f;
+			lifetime = 60f * 10f;
+			color = Color.valueOf("9bb7d4");
+			enemiesOnly = true;
+			look = tornadoLook;
+		}};
+
+		//Twenty-four waves in six seconds, each 3.5% of an enemy building's health in the middle.
+		quake = new QuakeBulletType(){{
+			radius = 200f;
+			lifetime = 60f * 6f;
+			buildingPercent = 0.035f;
+			unitDamage = 6f;
+			color = Color.valueOf("b08968");
+			enemiesOnly = true;
+			look = quakeLook;
+		}};
+
+		blizzard = new BlizzardBulletType();
+		blizzard.look = blizzardLook;
+
 		weatherCrafter = new WeatherCrafter("weather-crafter"){{
 			requirements(Category.effect, with(Items.phaseFabric, 120, Items.surgeAlloy, 150, Items.plastanium, 150, Items.thorium, 250, Items.silicon, 350));
 			health = 4200;
 			armor = 6f;
 			consumePower(6f);
-			storms = new mindustry.entities.bullet.BulletType[]{meteorStrike, lightningStorm, napalmRain};
-			looks = new WeatherLook[]{meteorLook, lightningLook, napalmLook};
+			storms = new mindustry.entities.bullet.BulletType[]{meteorStrike, lightningStorm, napalmRain, tornado, quake, blizzard};
+			looks = new WeatherLook[]{meteorLook, lightningLook, napalmLook, tornadoLook, quakeLook, blizzardLook};
 		}};
 
 		blightMine = new BlightMine("blight-mine"){{

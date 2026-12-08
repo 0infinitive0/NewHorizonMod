@@ -29,6 +29,10 @@ public class QuakeBulletType extends BulletType{
 	public float unitDamage = 4f;
 	public float stumbleTime = 90f;
 	public Color color = Color.valueOf("b08968");
+	/** The nuke's quake hurts everyone; set this and it spares the team that made it and the neutral one (the Weather Crafter's). */
+	public boolean enemiesOnly;
+	/** If set, the quake opens with a casting circle and throws up extra dust (the Weather Crafter's). */
+	public newhorizon.expand.bullets.weather.WeatherLook look;
 
 	public QuakeBulletType(){
 		super(0f, 0f);
@@ -54,22 +58,29 @@ public class QuakeBulletType extends BulletType{
 		for(int i = 0; i < 10; i++){
 			float a = rand.random(360f), d = Mathf.sqrt(rand.nextFloat()) * radius;
 			Fx.pulverizeMedium.at(b.x + Mathf.cosDeg(a) * d, b.y + Mathf.sinDeg(a) * d);
+			if(look != null && i < 6) newhorizon.expand.bullets.weather.WeatherFx.quakeDust.at(b.x + Mathf.cosDeg(a + 90f) * d * 0.9f, b.y + Mathf.sinDeg(a + 90f) * d * 0.9f, 0f, color);
 		}
 		if(Vars.net.client()) return;
 
 		Units.nearbyBuildings(b.x, b.y, radius, build -> {
+			if(spared(b, build.team)) return;
 			float f = Mathf.clamp(build.dst(b) / radius);
 			build.damagePierce(build.maxHealth * buildingPercent * Mathf.lerp(1f, 0.4f, f));
 		});
 		Units.nearby(b.x - radius, b.y - radius, radius * 2f, radius * 2f, u -> {
-			if(u.dead() || !u.isGrounded() || !u.within(b, radius + u.hitSize / 2f)) return;
+			if(u.dead() || !u.isGrounded() || !u.within(b, radius + u.hitSize / 2f) || spared(b, u.team)) return;
 			u.damagePierce(unitDamage);
 			u.apply(StatusEffects.slow, stumbleTime);
 		});
 	}
 
+	protected boolean spared(Bullet b, mindustry.game.Team team){
+		return enemiesOnly && (team == b.team || team == mindustry.game.Team.derelict);
+	}
+
 	@Override
 	public void draw(Bullet b){
+		if(look != null) newhorizon.expand.bullets.weather.WeatherDraw.castingCircle(b, radius, look);
 		float life = Mathf.clamp(Math.min(b.fin() / 0.05f, b.fout() / 0.1f));
 		float wave = (b.time % interval) / interval;
 

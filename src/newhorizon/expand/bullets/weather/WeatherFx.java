@@ -110,6 +110,16 @@ public class WeatherFx{
 		Draw.reset();
 	});
 
+	/** Dust thrown up by an earthquake: a brown puff that rises and spreads. */
+	public static final Effect quakeDust = new Effect(60f, 80f, e -> {
+		Draw.z(Layer.effect);
+		Draw.color(e.color, Color.gray, 0.5f);
+		Draw.alpha(0.35f * e.fout());
+		Fill.circle(e.x, e.y + 12f * e.finpow(), 3f + 9f * e.finpow());
+		Angles.randLenVectors(e.id, 3, 4f + 10f * e.finpow(), (x, y) -> Fill.circle(e.x + x, e.y + y + 6f * e.fin(), 1.5f * e.fout()));
+		Draw.reset();
+	});
+
 	/** A drop of napalm landing: a ring, a few droplets and a lick of flame. */
 	public static final Effect dropSplash = new Effect(24f, 80f, e -> {
 		Draw.z(Layer.effect);

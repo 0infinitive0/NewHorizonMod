@@ -50,6 +50,7 @@ public class WeatherDraw{
 		ground(b, radius, f, look);
 		fall(b, radius, f, look);
 		body(b, radius, form, clear, look);
+		if(look.haze) haze(b, radius, f, look);
 		Draw.reset();
 	}
 
@@ -94,6 +95,13 @@ public class WeatherDraw{
 			Fill.circle(b.x, b.y, radius * 0.9f);
 			Draw.blend();
 		}
+		if(look.frost){
+			//A pale frost: a wide veil with a brighter patch in the middle.
+			Draw.color(look.glow, 0.16f * f);
+			Fill.circle(b.x, b.y, radius * 0.96f);
+			Draw.color(Color.white, 0.1f * f);
+			Fill.circle(b.x, b.y, radius * 0.6f);
+		}
 		Draw.z(Layer.debris + 1f);
 		Draw.color(look.glow, 0.3f * f);
 		Lines.stroke(1.2f);
@@ -135,16 +143,30 @@ public class WeatherDraw{
 		}
 	}
 
+	/** A low white haze: wide soft puffs that drift sideways close to the ground. */
+	public static void haze(Bullet b, float radius, float f, WeatherLook look){
+		Draw.z(Layer.flyingUnit + 0.2f);
+		for(int i = 0; i < 12; i++){
+			rand.setSeed(b.id * 53L + i * 6151L);
+			float a = rand.random(360f), d = Mathf.sqrt(rand.nextFloat()) * radius * 0.85f;
+			float drift = ((b.time * rand.random(0.15f, 0.35f) / radius + rand.nextFloat()) % 1f - 0.5f) * radius * 0.5f;
+			float r = radius * rand.random(0.18f, 0.3f);
+			Draw.color(Color.white, look.glow, 0.4f);
+			Draw.alpha(0.09f * f);
+			Fill.circle(b.x + Mathf.cosDeg(a) * d + drift, b.y + Mathf.sinDeg(a) * d * 0.8f + Mathf.sin(b.time / 50f + i) * 4f, r);
+		}
+	}
+
 	/** What falls out of the cloud, and what rises from the ground under it. */
 	public static void fall(Bullet b, float radius, float f, WeatherLook look){
 		if(look.fall == WeatherLook.Fall.none && !look.risingEmbers) return;
 		Draw.z(Layer.flyingUnit + 0.5f);
-		int n = (int)(radius * fallDensity);
+		int n = (int)(radius * fallDensity * (look.fall == WeatherLook.Fall.flakes ? 2f : 1f));
 		for(int i = 0; i < n; i++){
 			rand.setSeed(b.id * 31L + i * 7919L);
 			float a = rand.random(360f), d = Mathf.sqrt(rand.nextFloat()) * radius;
 			float speed = rand.random(0.8f, 1.3f);
-			float phase = (b.time / (look.fall == WeatherLook.Fall.embers ? 70f : 16f) * speed + rand.nextFloat()) % 1f;
+			float phase = (b.time / (look.fall == WeatherLook.Fall.embers ? 70f : look.fall == WeatherLook.Fall.flakes ? 42f : 16f) * speed + rand.nextFloat()) % 1f;
 			float gx = b.x + Mathf.cosDeg(a) * d, gy = b.y + Mathf.sinDeg(a) * d;
 			//Raindrops fall from the cloud to the ground; embers drift down slowly with a sway.
 			float height = fallHeight * (1f - phase);
@@ -164,6 +186,13 @@ public class WeatherDraw{
 					Draw.color(Color.white, look.fallColor, 0.4f);
 					Draw.alpha(al);
 					Fill.circle(gx + look.wind * height, gy + height, 1.5f);
+				}
+				case flakes -> {
+					//Blown sideways by the wind, tumbling a little as they come down.
+					float sway = Mathf.sin(b.time / 17f + i) * 4f;
+					Draw.color(Color.white, look.fallColor, 0.3f);
+					Draw.alpha(0.8f * al);
+					Fill.circle(gx + look.wind * height * 1.6f + sway, gy + height, 1.1f + (i % 3) * 0.5f);
 				}
 				case embers -> {
 					float sway = Mathf.sin(b.time / 24f + i) * 3f;
