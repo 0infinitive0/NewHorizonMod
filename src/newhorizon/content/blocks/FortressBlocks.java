@@ -31,6 +31,8 @@ public class FortressBlocks{
 	public static FocusMender focusMender;
 	public static ShockWall shockWall;
 	public static TemporalMine temporalMine;
+	/** A weak continuous laser that never stops and needs nothing, for trying out the Mirror Wall and the other defences. */
+	public static mindustry.world.blocks.defense.turrets.ContinuousTurret testLaser;
 
 	/** Holds a flying unit nearly still. */
 	public static StatusEffect domeLock;
@@ -139,6 +141,34 @@ public class FortressBlocks{
 			health = 60;
 			//The Temporal Lock the temporal nuke uses: no moving, no shooting.
 			lock = newhorizon.content.nuke.NukeStatus.temporalLock;
+		}};
+
+		testLaser = new mindustry.world.blocks.defense.turrets.ContinuousTurret("test-laser"){{
+			requirements(Category.turret, with(Items.copper, 1));
+			alwaysUnlocked = true;
+			size = 2;
+			health = 600;
+			range = 240f;
+			rotateSpeed = 20f;
+			aimChangeSpeed = 100f;
+			targetAir = true;
+			targetGround = true;
+			//no ammo, no power, no coolant: it just fires
+			shootType = new mindustry.entities.bullet.ContinuousLaserBulletType(2f){{
+				length = 240f;
+				width = 4f;
+				damageInterval = 5f;
+				hitEffect = Fx.hitMeltHeal;
+				despawnEffect = Fx.none;
+				hitColor = Color.valueOf("7fd8ff");
+				colors = new Color[]{Color.valueOf("7fd8ff").a(0.4f), Color.valueOf("7fd8ff"), Color.white};
+				incendChance = -1f;
+				incendSpread = 0f;
+				incendAmount = 0;
+				largeHit = false;
+				shake = 0f;
+			}};
+			drawer = new mindustry.world.draw.DrawTurret();
 		}};
 	}
 }
