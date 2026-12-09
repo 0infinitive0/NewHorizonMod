@@ -31,6 +31,8 @@ public class FortressBlocks{
 	public static FocusMender focusMender;
 	public static ShockWall shockWall;
 	public static TemporalMine temporalMine;
+	/** A small flyer with a weak continuous laser that is always on, for trying out walls (built in the Ground Factory). */
+	public static mindustry.type.UnitType testUnit;
 	/** A weak continuous laser that never stops and needs nothing, for trying out the Mirror Wall and the other defences. */
 	public static mindustry.world.blocks.defense.turrets.ContinuousTurret testLaser;
 
@@ -170,5 +172,50 @@ public class FortressBlocks{
 			}};
 			drawer = new mindustry.world.draw.DrawTurret();
 		}};
+
+		testUnit = new mindustry.type.UnitType("test-unit"){{
+			constructor = mindustry.gen.UnitEntity::create;
+			flying = true;
+			lowAltitude = true;
+			health = 200f;
+			speed = 2.2f;
+			accel = 0.08f;
+			drag = 0.04f;
+			rotateSpeed = 6f;
+			hitSize = 10f;
+			engineOffset = 6f;
+			engineSize = 2.4f;
+			drawCell = false;
+			outlineRadius = 1;
+			outlineColor = Color.valueOf("1b1b22");
+			//Always on: the beam never stops and has no cooldown, along the way the unit faces.
+			weapons.add(new mindustry.type.Weapon(){{
+				x = 0f;
+				y = 3f;
+				shootY = 6f;
+				mirror = false;
+				rotate = false;
+				reload = 1f;
+				continuous = true;
+				alwaysContinuous = true;
+				alwaysShooting = true;
+				shootSound = mindustry.gen.Sounds.none;
+				bullet = new mindustry.entities.bullet.ContinuousLaserBulletType(2f){{
+					length = 240f;
+					width = 4f;
+					damageInterval = 5f;
+					hitEffect = Fx.hitMeltHeal;
+					despawnEffect = Fx.none;
+					hitColor = Color.valueOf("ffb27f");
+					colors = new Color[]{Color.valueOf("ffb27f").a(0.4f), Color.valueOf("ffb27f"), Color.white};
+					incendChance = -1f;
+					incendSpread = 0f;
+					incendAmount = 0;
+					largeHit = false;
+					shake = 0f;
+				}};
+			}});
+		}};
+		((mindustry.world.blocks.units.UnitFactory)mindustry.content.Blocks.groundFactory).plans.add(new mindustry.world.blocks.units.UnitFactory.UnitPlan(testUnit, 60f, with(Items.copper, 1)));
 	}
 }
