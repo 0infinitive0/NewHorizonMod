@@ -63,7 +63,7 @@ public class WeatherBlocks{
 
 		meteorStrike = new MeteorStormBulletType(){{
 			radius = 144f;
-			duration = 60f * 8f;
+			duration = 60f * 16f;
 			interval = 12f;
 			fall = 48f;
 			impactRadius = 34f;
@@ -80,17 +80,17 @@ public class WeatherBlocks{
 
 		tornado = new TornadoBulletType(){{
 			radius = 130f;
-			lifetime = 60f * 10f;
+			lifetime = 60f * 20f;
 			color = Color.valueOf("9bb7d4");
 			enemiesOnly = true;
 			look = tornadoLook;
 		}};
 
-		//Twenty-four waves in six seconds, each 3.5% of an enemy building's health in the middle.
+		//Forty-eight waves in twelve seconds, each 1.75% of an enemy building's health in the middle.
 		quake = new QuakeBulletType(){{
 			radius = 200f;
-			lifetime = 60f * 6f;
-			buildingPercent = 0.035f;
+			lifetime = 60f * 12f;
+			buildingPercent = 0.0175f;
 			unitDamage = 6f;
 			color = Color.valueOf("b08968");
 			enemiesOnly = true;

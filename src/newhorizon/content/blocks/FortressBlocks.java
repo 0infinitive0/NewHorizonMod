@@ -91,12 +91,12 @@ public class FortressBlocks{
 			size = 2;
 			health = 1800;
 			armor = 8f;
-			radius = 70f;
+			radius = 32f;
 			shieldHealth = 1500f;
 			cooldownNormal = 2.5f;
 			cooldownLiquid = 1.6f;
 			cooldownBrokenBase = 0.6f;
-			phaseRadiusBoost = 24f;
+			phaseRadiusBoost = 8f;
 			phaseShieldBoost = 600f;
 			itemConsumer = consumeItem(Items.phaseFabric).boost();
 			consumePower(3f);

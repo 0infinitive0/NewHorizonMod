@@ -46,13 +46,16 @@ public class NavalDefenseBlocks{
 
 		//The fallout of the radiation nuke at half its size, and only for enemies.
 		navalFallout = new ZoneBulletType(){{
-			radius = 100f;
+			radius = 120f;
 			lifetime = 60f * 25f;
 			unitDps = 0f;
 			buildingDps = 0f;
-			unitPercent = 0.03f;
-			buildingPercent = 0.025f;
+			unitPercent = 0.05f;
+			buildingPercent = 0.04f;
 			zoneStatus = NukeStatus.irradiated;
+			//everything that wades through it crawls
+			slowStatus = NukeStatus.falloutSlow;
+			buildingSlow = 0.6f;
 			color = Color.valueOf("9bff4a");
 			particle = NukeFx.fallout;
 			particleDensity = 0.000028f;
@@ -61,8 +64,8 @@ public class NavalDefenseBlocks{
 
 		nukeMissile = new NavalNukeBulletType(6f){{
 			sprite = NukeUnits.radiationActive;
-			blastRadius = 85f;
-			dose = 0.15f;
+			blastRadius = 110f;
+			dose = 0.25f;
 			zone = navalFallout;
 			//one nuke is four rounds
 			ammoMultiplier = 4f;

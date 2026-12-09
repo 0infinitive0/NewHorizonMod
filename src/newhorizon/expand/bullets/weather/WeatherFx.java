@@ -136,6 +136,32 @@ public class WeatherFx{
 		Draw.reset();
 	});
 
+	/**
+	 * The spark that ends a napalm rain: a bright streak falls from the cloud, flashes where it lands and a ring of fire runs out over the
+	 * ground. The rotation is how far the ring reaches.
+	 */
+	public static final Effect napalmSpark = new Effect(70f, 2000f, e -> {
+		float fall = Mathf.curve(e.fin(), 0f, 0.25f);
+		Draw.z(Layer.effect + 1f);
+		Draw.blend(Blending.additive);
+		if(fall < 1f){
+			Draw.color(Color.white, e.color, fall);
+			Lines.stroke(2.2f);
+			Lines.line(e.x, e.y + 160f * (1f - fall), e.x, e.y + 160f * (1f - fall) + 40f);
+		}else{
+			float t = (e.fin() - 0.25f) / 0.75f;
+			Draw.color(Color.white, e.color, t);
+			Draw.alpha(1f - t);
+			Fill.circle(e.x, e.y, 14f * (1f - t) + 4f);
+			Lines.stroke(3f * (1f - t));
+			Lines.circle(e.x, e.y, e.rotation * Mathf.pow(t, 0.7f));
+			Angles.randLenVectors(e.id, 18, e.rotation * Mathf.pow(t, 0.7f), (x, y) -> Fill.circle(e.x + x, e.y + y, 2f * (1f - t)));
+			Drawf.light(e.x, e.y, 120f * (1f - t), e.color, 0.8f);
+		}
+		Draw.blend();
+		Draw.reset();
+	});
+
 	/** The crafter's beam to its target when it fires: a bright pulse runs along it. The place is the crafter, the data a {@link Vec2} (the target). */
 	public static final Effect beam = new Effect(40f, 1e6f, e -> {
 		if(!(e.data instanceof Vec2)) return;

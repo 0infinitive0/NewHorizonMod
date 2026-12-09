@@ -27,6 +27,8 @@ public class MirrorWall extends Wall{
 	public int maxDepth = 4;
 
 	private static int depth;
+	/** The laser that stands for each continuous beam type that has been reflected (so it keeps that beam's colours and size). */
+	private static final java.util.Map<mindustry.entities.bullet.BulletType, LaserBulletType> copies = new java.util.HashMap<>();
 
 	public MirrorWall(String name){
 		super(name);
@@ -41,6 +43,42 @@ public class MirrorWall extends Wall{
 	public void setStats(){
 		super.setStats();
 		stats.add(Stat.damageMultiplier, reflectShare * 100f, StatUnit.percent);
+	}
+
+	/**
+	 * The beam that leaves the wall for an incoming one: a laser goes back as the same laser (same type, so the same colours, width and length);
+	 * a continuous beam as a laser copy of it; anything else as {@link #beam}.
+	 */
+	public LaserBulletType reflected(mindustry.entities.bullet.BulletType type){
+		if(type instanceof LaserBulletType) return (LaserBulletType)type;
+		if(!(type instanceof ContinuousBulletType)) return beam;
+		LaserBulletType copy = copies.get(type);
+		if(copy == null){
+			ContinuousBulletType c = (ContinuousBulletType)type;
+			arc.graphics.Color[] colors = c instanceof mindustry.entities.bullet.ContinuousLaserBulletType ? ((mindustry.entities.bullet.ContinuousLaserBulletType)c).colors
+				: c instanceof mindustry.entities.bullet.ContinuousFlameBulletType ? ((mindustry.entities.bullet.ContinuousFlameBulletType)c).colors : null;
+			float w = c instanceof mindustry.entities.bullet.ContinuousLaserBulletType ? ((mindustry.entities.bullet.ContinuousLaserBulletType)c).width
+				: c instanceof mindustry.entities.bullet.ContinuousFlameBulletType ? ((mindustry.entities.bullet.ContinuousFlameBulletType)c).width : 14f;
+			copy = new LaserBulletType(0f);
+			copy.length = c.length > 0f ? c.length : beam.length;
+			copy.width = Math.max(6f, w);
+			copy.lifetime = beam.lifetime;
+			copy.hitColor = c.hitColor;
+			copy.hitEffect = c.hitEffect == null || c.hitEffect == mindustry.content.Fx.none ? beam.hitEffect : c.hitEffect;
+			copy.shootEffect = copy.smokeEffect = copy.despawnEffect = mindustry.content.Fx.none;
+			copy.collidesAir = c.collidesAir;
+			copy.collidesGround = c.collidesGround;
+			if(colors != null && colors.length > 0){
+				arc.graphics.Color[] three = new arc.graphics.Color[3];
+				for(int i = 0; i < 3; i++) three[i] = colors[Math.min(i, colors.length - 1)];
+				copy.colors = three;
+			}else{
+				copy.colors = beam.colors;
+			}
+			copy.init();
+			copies.put(type, copy);
+		}
+		return copy;
 	}
 
 	/** The time at which a ray from {@code p} with the direction {@code v} enters the slab {@code lo..hi}. */
@@ -69,7 +107,7 @@ public class MirrorWall extends Wall{
 			float dmg = b.type.buildingDamage(b);
 			depth++;
 			try{
-				beam.create(this, team, hx + nx * 2f, hy + ny * 2f, out, Math.max(0f, b.damage) * reflectShare, 1f, 1f, null);
+				reflected(b.type).create(this, team, hx + nx * 2f, hy + ny * 2f, out, Math.max(0f, b.damage) * reflectShare, 1f, 1f, null);
 			}finally{
 				depth--;
 			}

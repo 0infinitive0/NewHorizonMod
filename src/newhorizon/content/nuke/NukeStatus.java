@@ -7,6 +7,8 @@ import mindustry.type.StatusEffect;
 public class NukeStatus{
 	/** Radioactive fallout: sluggishness (the damage comes from the zone, as a share of health). */
 	public static StatusEffect irradiated;
+	/** Wading through fallout: a heavy drag on movement, nothing else. */
+	public static StatusEffect falloutSlow;
 	/** Hit by an electromagnetic pulse: nearly stopped, weapons offline. */
 	public static StatusEffect empShock;
 	/** Frozen in time and disarmed: cannot move or shoot. */
@@ -27,6 +29,12 @@ public class NukeStatus{
 			healthMultiplier = 0.85f;
 			effect = Fx.sporeSlowed;
 			effectChance = 0.12f;
+		}};
+
+		falloutSlow = new StatusEffect("fallout-slow"){{
+			color = Color.valueOf("9bff4a");
+			speedMultiplier = 0.4f;
+			effect = Fx.none;
 		}};
 
 		empShock = new StatusEffect("emp-shock"){{

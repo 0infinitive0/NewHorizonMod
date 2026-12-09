@@ -15,7 +15,7 @@ import mindustry.gen.Bullet;
  */
 public class BlizzardBulletType extends BulletType{
 	public float radius = 170f;
-	public float duration = 60f * 15f;
+	public float duration = 60f * 30f;
 	/** Ticks between two rounds of effects. */
 	public float interval = 12f;
 	public float unitDps = 10f, buildingDps = 8f;

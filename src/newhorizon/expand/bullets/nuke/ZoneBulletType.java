@@ -24,6 +24,9 @@ public class ZoneBulletType extends BulletType{
 	/** The same as a share of the target's maximum health per second (0.03 is 3% a second), which ignores armor. */
 	public float unitPercent = 0f, buildingPercent = 0f;
 	public StatusEffect zoneStatus;
+	/** A second status for units in the zone (a slow, say), and how much the zone slows the structures in it (0 = not at all; applySlowdown's multiplier). */
+	public StatusEffect slowStatus;
+	public float buildingSlow = 0f;
 	/** How long a unit keeps the status after leaving. */
 	public float statusTime = 60f * 3f;
 	public Color color = Color.white;
@@ -66,14 +69,16 @@ public class ZoneBulletType extends BulletType{
 			if(unit.dead() || !unit.within(b, r + unit.hitSize / 2f)) return;
 			if(enemiesOnly && (unit.team == b.team || unit.team == mindustry.game.Team.derelict)) return;
 			if(zoneStatus != null) unit.apply(zoneStatus, statusTime);
+			if(slowStatus != null) unit.apply(slowStatus, statusTime);
 			if(unitDps > 0f) unit.damageContinuousPierce(unitDps / 60f);
 			if(unitPercent > 0f) unit.damageContinuousPierce(unit.maxHealth * unitPercent / 60f);
 		});
 
-		if((buildingDps > 0f || buildingPercent > 0f) && b.timer(1, 10f)){
+		if((buildingDps > 0f || buildingPercent > 0f || buildingSlow > 0f) && b.timer(1, 10f)){
 			float amount = buildingDps / 6f;
 			Units.nearbyBuildings(b.x, b.y, r, build -> {
 				if(enemiesOnly && (build.team == b.team || build.team == mindustry.game.Team.derelict)) return;
+				if(buildingSlow > 0f) build.applySlowdown(buildingSlow, 30f);
 				if(amount > 0f) build.damage(amount);
 				if(buildingPercent > 0f) build.damagePierce(build.maxHealth * buildingPercent / 6f);
 			});

@@ -31,7 +31,7 @@ public class NavalNukeBulletType extends BasicBulletType{
 	/** The fallout the blast leaves; made with {@code enemiesOnly} so it spares the shooter's side. */
 	public ZoneBulletType zone;
 	/** How large the sprite is drawn, as a multiple of its natural size. */
-	public float spriteScale = 1.4f;
+	public float spriteScale = 1.8f;
 
 	public NavalNukeBulletType(float speed){
 		super(speed, 0f);
@@ -53,18 +53,36 @@ public class NavalNukeBulletType extends BasicBulletType{
 		drawSize = 120f;
 	}
 
+	/** The nuke's own sprite, if it can be found: its region, else its icon, else the atlas by name. Null when there is none. */
+	public TextureRegion spriteRegion(){
+		if(sprite == null) return null;
+		if(sprite.region != null && sprite.region.found()) return sprite.region;
+		if(sprite.fullIcon != null && sprite.fullIcon.found()) return sprite.fullIcon;
+		if(arc.Core.atlas != null && arc.Core.atlas.has(sprite.name)) return arc.Core.atlas.find(sprite.name);
+		return null;
+	}
+
 	@Override
 	public void draw(Bullet b){
 		drawTrail(b);
-		TextureRegion region = sprite == null ? null : sprite.region;
-		if(region == null || !region.found()) return;
-		Draw.z(Layer.bullet + 1f);
-		Draw.color(Color.white);
-		float w = region.width * Draw.scl * spriteScale, h = region.height * Draw.scl * spriteScale;
-		Draw.rect(region, b.x, b.y, w, h, b.rotation() - 90f);
-		//the engine
-		Draw.color(trailColor, 0.8f);
-		Draw.z(Layer.bullet);
+		Draw.z(Layer.flyingUnit + 1f);
+		//its shadow on the water
+		mindustry.graphics.Drawf.shadow(b.x, b.y, 18f * spriteScale, 0.5f);
+		TextureRegion region = spriteRegion();
+		if(region != null){
+			Draw.color(Color.white);
+			float w = region.width * Draw.scl * spriteScale, h = region.height * Draw.scl * spriteScale;
+			Draw.rect(region, b.x, b.y, w, h, b.rotation() - 90f);
+			//the engine
+			Draw.blend(arc.graphics.Blending.additive);
+			Draw.color(trailColor, 0.8f);
+			float back = h * 0.5f;
+			arc.graphics.g2d.Fill.circle(b.x - arc.math.Mathf.cosDeg(b.rotation()) * back, b.y - arc.math.Mathf.sinDeg(b.rotation()) * back, 4f + arc.math.Mathf.absin(b.time, 3f, 1.5f));
+			Draw.blend();
+		}else{
+			//No sprite: a nuke drawn out of shapes, a grey body with a green warhead.
+			MissileDraw.draw(b.x, b.y, b.rotation(), 46f * spriteScale / 1.8f, 14f * spriteScale / 1.8f, Color.valueOf("8d9099"), blastColor, Color.valueOf("4c4f57"), trailColor, b.time);
+		}
 		mindustry.graphics.Drawf.light(b.x, b.y, 40f, trailColor, 0.4f);
 		Draw.reset();
 	}

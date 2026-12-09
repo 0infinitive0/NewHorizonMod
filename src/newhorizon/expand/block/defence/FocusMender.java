@@ -26,10 +26,10 @@ import static mindustry.Vars.tilesize;
  */
 public class FocusMender extends Block{
 	public float reload = 10f;
-	public float healPercent = 5f;
+	public float healPercent = 12f;
 	public float range = 13f * tilesize;
 	public float useTime = 400f;
-	public float boostMultiplier = 1.5f;
+	public float boostMultiplier = 2.5f;
 	public Color beamColor = Color.valueOf("84f491");
 	public TextureRegion topRegion;
 	public final int timerUse, timerPick;

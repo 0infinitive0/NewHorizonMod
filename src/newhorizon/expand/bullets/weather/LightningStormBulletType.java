@@ -31,7 +31,7 @@ import mindustry.type.StatusEffect;
  */
 public class LightningStormBulletType extends BulletType{
 	public float radius = 144f;
-	public float duration = 60f * 8f, interval = 8f;
+	public float duration = 60f * 16f, interval = 8f;
 	public float boltDamage = 120f, blastRadius = 28f;
 	/** Share of the bolts that go for a unit or building; the others strike anywhere in the circle. */
 	public float aimedShare = 0.7f;

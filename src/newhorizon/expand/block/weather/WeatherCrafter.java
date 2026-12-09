@@ -39,7 +39,7 @@ import static mindustry.Vars.tilesize;
  */
 public class WeatherCrafter extends Block{
 	/** How far from the crafter a spot may be, in world units. */
-	public float range = 60f * tilesize;
+	public float range = 180f * tilesize;
 	/** Ticks of lockout after any ability. */
 	public float cooldownTime = 60f * 60f * 3f;
 	/** The abilities, in the order of the buttons; {@link #storms}, {@link #icons} and {@link #labels} line up with it. */

@@ -4,7 +4,8 @@ import arc.graphics.Color;
 import mindustry.content.Fx;
 import mindustry.content.Items;
 import mindustry.content.StatusEffects;
-import mindustry.entities.bullet.MissileBulletType;
+import mindustry.entities.bullet.BasicBulletType;
+import newhorizon.expand.bullets.AAMissileBulletType;
 import mindustry.entities.pattern.ShootAlternate;
 import mindustry.type.Category;
 import mindustry.world.blocks.defense.turrets.ItemTurret;
@@ -22,16 +23,16 @@ public class AirDefenseBlocks{
 	public static ItemTurret aaMissileBattery;
 	public static LureBeacon lureBeacon;
 
-	/** Ripple's range. */
-	public static final float batteryRange = 290f;
+	/** 50 tiles; a Ripple reaches 36. */
+	public static final float batteryRange = 400f;
+	/** How fast the missiles fly, and how hard and how far they turn toward a target. */
+	public static final float missileSpeed = 9f, homingPower = 0.6f, homingRange = 220f;
 
-	private static MissileBulletType missile(float speed, float damage, float splash, float radius, float homing, Color color){
-		MissileBulletType b = new MissileBulletType(speed, damage){{
-			width = 7f;
-			height = 11f;
-			lifetime = batteryRange / speed * 1.15f;
-			homingPower = homing;
-			homingRange = 120f;
+	private static AAMissileBulletType missile(float damage, float splash, float radius, Color color, Color nose){
+		AAMissileBulletType b = new AAMissileBulletType(missileSpeed, damage){{
+			lifetime = batteryRange / missileSpeed * 1.15f;
+			homingPower = AirDefenseBlocks.homingPower;
+			homingRange = AirDefenseBlocks.homingRange;
 			splashDamage = splash;
 			splashDamageRadius = radius;
 			collidesGround = false;
@@ -39,10 +40,9 @@ public class AirDefenseBlocks{
 			trailColor = color;
 			backColor = color;
 			frontColor = Color.white;
-			trailLength = 12;
-			trailWidth = 1.6f;
-			weaveScale = 7f;
-			weaveMag = 0.6f;
+			noseColor = nose;
+			trailLength = 14;
+			trailWidth = 1.8f;
 			hitEffect = Fx.flakExplosion;
 			despawnEffect = Fx.flakExplosion;
 			shootEffect = Fx.shootSmall;
@@ -59,65 +59,73 @@ public class AirDefenseBlocks{
 			armor = 4f;
 			envEnabled = Env.any;
 			range = batteryRange;
-			reload = 90f;
-			rotateSpeed = 6f;
+			//one salvo of thirty missiles takes a second to leave, and uses a single round of ammo
+			reload = 180f;
+			rotateSpeed = 8f;
 			recoil = 2.5f;
-			inaccuracy = 5f;
+			inaccuracy = 8f;
+			velocityRnd = 0.15f;
+			consumeAmmoOnce = true;
 			targetAir = true;
 			targetGround = false;
-			shoot = new ShootAlternate(6f){{
-				shots = 6;
-				shotDelay = 4f;
+			shoot = new ShootAlternate(5f){{
+				shots = 30;
+				shotDelay = 2f;
 				barrels = 3;
 			}};
 			shootSound = mindustry.gen.Sounds.shootMissileLarge;
 			coolant = consumeCoolant(0.2f);
 			drawer = new DrawTurret();
 
+			AAMissileBulletType silicon = missile(39f, 51f, 36f, Color.valueOf("8a94b8"), Color.valueOf("c4cce6"));
+			silicon.reloadMultiplier = 1.2f;
+			silicon.homingPower = 0.8f;
+
+			AAMissileBulletType pyratite = missile(33f, 45f, 38f, Color.valueOf("ff9a3c"), Color.valueOf("ff5a1f"));
+			pyratite.status = StatusEffects.burning;
+			pyratite.statusDuration = 60f * 4f;
+			pyratite.makeFire = true;
+			pyratite.hitEffect = pyratite.despawnEffect = Fx.blastExplosion;
+
+			//armour piercing: it goes through the first target
+			AAMissileBulletType titanium = missile(52f, 22f, 24f, Color.valueOf("a8b4d8"), Color.valueOf("5f7bd1"));
+			titanium.pierceArmor = true;
+			titanium.pierce = true;
+			titanium.pierceCap = 2;
+
+			//heavy: a big blast
+			AAMissileBulletType thorium = missile(36f, 96f, 52f, Color.valueOf("ff8aa8"), Color.valueOf("d9456f"));
+			thorium.hitEffect = thorium.despawnEffect = Fx.massiveExplosion;
+
+			//bursts into bomblets
+			AAMissileBulletType plastanium = missile(30f, 42f, 36f, Color.valueOf("d8f27a"), Color.valueOf("9ac13a"));
+			plastanium.fragBullets = 6;
+			plastanium.fragBullet = new BasicBulletType(3.2f, 14f){{
+				width = 5f;
+				height = 11f;
+				lifetime = 18f;
+				collidesGround = false;
+				backColor = Color.valueOf("d8f27a");
+				frontColor = Color.white;
+				homingPower = 0.2f;
+				homingRange = 60f;
+			}};
+
+			//chain lightning on every hit
+			AAMissileBulletType surge = missile(40f, 40f, 36f, Color.valueOf("f3e979"), Color.valueOf("ffb637"));
+			surge.lightning = 3;
+			surge.lightningLength = 9;
+			surge.lightningDamage = 24f;
+			surge.lightningColor = Color.valueOf("f3e979");
+
 			ammo(
-				Items.graphite, missile(5.4f, 22f, 26f, 28f, 0.16f, Color.valueOf("cfd6e6")),
-				Items.silicon, new MissileBulletType(5.8f, 26f){{
-					width = 7f;
-					height = 11f;
-					lifetime = batteryRange / 5.8f * 1.15f;
-					homingPower = 0.26f;
-					homingRange = 140f;
-					splashDamage = 34f;
-					splashDamageRadius = 32f;
-					reloadMultiplier = 1.2f;
-					collidesGround = false;
-					collidesTiles = false;
-					trailColor = backColor = Color.valueOf("8a94b8");
-					frontColor = Color.white;
-					trailLength = 12;
-					trailWidth = 1.6f;
-					hitEffect = Fx.flakExplosion;
-					despawnEffect = Fx.flakExplosion;
-					shootEffect = Fx.shootSmall;
-					smokeEffect = Fx.shootSmallSmoke;
-				}},
-				Items.pyratite, new MissileBulletType(5.4f, 22f){{
-					width = 7f;
-					height = 11f;
-					lifetime = batteryRange / 5.4f * 1.15f;
-					homingPower = 0.16f;
-					homingRange = 120f;
-					splashDamage = 30f;
-					splashDamageRadius = 34f;
-					status = StatusEffects.burning;
-					statusDuration = 60f * 4f;
-					makeFire = true;
-					collidesGround = false;
-					collidesTiles = false;
-					trailColor = backColor = Color.valueOf("ff9a3c");
-					frontColor = Color.white;
-					trailLength = 12;
-					trailWidth = 1.6f;
-					hitEffect = Fx.blastExplosion;
-					despawnEffect = Fx.blastExplosion;
-					shootEffect = Fx.shootSmall;
-					smokeEffect = Fx.shootSmallSmoke;
-				}}
+				Items.graphite, missile(33f, 39f, 32f, Color.valueOf("cfd6e6"), Color.white),
+				Items.silicon, silicon,
+				Items.pyratite, pyratite,
+				Items.titanium, titanium,
+				Items.thorium, thorium,
+				Items.plastanium, plastanium,
+				Items.surgeAlloy, surge
 			);
 		}};
 
