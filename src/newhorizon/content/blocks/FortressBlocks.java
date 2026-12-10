@@ -97,7 +97,7 @@ public class FortressBlocks{
 		dynamoWall = new DynamoWall("dynamo-wall"){{
 			requirements(Category.defense, with(Items.thorium, 40, Items.silicon, 60, Items.lead, 40, Items.surgeAlloy, 14, Items.plastanium, 10));
 			size = 2;
-			health = 2800;
+			health = 8400;
 			armor = 6f;
 			generateRatio = 0.8f;
 			consumePowerBuffered(24000f);
