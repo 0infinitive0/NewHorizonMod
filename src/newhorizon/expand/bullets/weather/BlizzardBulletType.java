@@ -13,7 +13,7 @@ import mindustry.gen.Bullet;
  * cold damage, and every enemy building in it takes some damage and is slowed: turrets fire slower and factories work slower. The team that
  * cast it is spared, and so is the neutral team.
  */
-public class BlizzardBulletType extends BulletType{
+public class BlizzardBulletType extends BulletType implements newhorizon.expand.bullets.weather.Storm{
 	public float radius = 170f;
 	public float duration = 60f * 30f;
 	/** Ticks between two rounds of effects. */
@@ -24,6 +24,11 @@ public class BlizzardBulletType extends BulletType{
 	/** The slow-down put on enemy buildings (the share of normal speed they keep) and how long it lasts after each round. */
 	public float buildingSpeed = 0.5f, slowTime = 30f;
 	public WeatherLook look;
+
+	@Override
+	public float stormRadius(){
+		return radius;
+	}
 
 	public BlizzardBulletType(){
 		super(0f, 0f);

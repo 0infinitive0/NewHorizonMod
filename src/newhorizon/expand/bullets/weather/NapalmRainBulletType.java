@@ -22,7 +22,7 @@ import newhorizon.content.fleet.FleetLiquids;
  * {@link #unitDps} a second, enemy buildings lose {@link #buildingDps} a second, and the ground gets napalm puddles. The team that cast it is
  * spared, and nothing is put on the ground within {@link #safeRadius} of one of its buildings, so the napalm cannot start spreading in its base.
  */
-public class NapalmRainBulletType extends BulletType{
+public class NapalmRainBulletType extends BulletType implements newhorizon.expand.bullets.weather.Storm{
 	public float radius = 144f;
 	public float duration = 60f * 24f;
 	/** Ticks between two drops, and between two rounds of damage. */
@@ -37,6 +37,11 @@ public class NapalmRainBulletType extends BulletType{
 	public Color color = Color.valueOf("ff8a3a");
 	/** How the storm looks (the cloud, the drops and the embers). */
 	public WeatherLook look;
+
+	@Override
+	public float stormRadius(){
+		return radius;
+	}
 
 	public NapalmRainBulletType(){
 		super(0f, 0f);

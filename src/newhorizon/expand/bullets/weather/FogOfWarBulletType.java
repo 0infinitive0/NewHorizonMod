@@ -14,12 +14,17 @@ import newhorizon.expand.status.Blind;
  * than a few tiles (see {@link Blind}), so they stand and wait while your side shoots from outside their sight. It does no damage. The team that
  * cast it and the neutral team are not blinded.
  */
-public class FogOfWarBulletType extends BulletType{
+public class FogOfWarBulletType extends BulletType implements newhorizon.expand.bullets.weather.Storm{
 	public float radius = 190f;
 	public float duration = 60f * 25f;
 	/** Ticks between two rounds, and how long a blinding lasts after the last round that reached it. */
 	public float interval = 15f, blindTime = 45f;
 	public WeatherLook look;
+
+	@Override
+	public float stormRadius(){
+		return radius;
+	}
 
 	public FogOfWarBulletType(){
 		super(0f, 0f);

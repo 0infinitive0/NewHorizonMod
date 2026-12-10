@@ -19,7 +19,7 @@ import mindustry.graphics.Layer;
  * (more in the middle) and does very little to units, only a few points to those on the ground, which also stumble. Structures of
  * every team are hit. The shaking and the cracks are shown everywhere, the damage is done on the server only.
  */
-public class QuakeBulletType extends BulletType{
+public class QuakeBulletType extends BulletType implements newhorizon.expand.bullets.weather.Storm{
 	public float radius = 290f;
 	/** Ticks between waves. */
 	public float interval = 15f;
@@ -33,6 +33,11 @@ public class QuakeBulletType extends BulletType{
 	public boolean enemiesOnly;
 	/** If set, the quake opens with a casting circle and throws up extra dust (the Weather Crafter's). */
 	public newhorizon.expand.bullets.weather.WeatherLook look;
+
+	@Override
+	public float stormRadius(){
+		return radius;
+	}
 
 	public QuakeBulletType(){
 		super(0f, 0f);

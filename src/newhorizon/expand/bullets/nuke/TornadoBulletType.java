@@ -31,7 +31,7 @@ import newhorizon.content.nuke.NukeStatus;
  * <p>The units themselves are handled on the server only; what they look like and the lightning are made everywhere. Units too big to
  * be carried (above {@link #maxCarrySize}) are only pulled a little and burned.
  */
-public class TornadoBulletType extends BulletType{
+public class TornadoBulletType extends BulletType implements newhorizon.expand.bullets.weather.Storm{
 	public float radius = 170f;
 	/** Damage per second to every unit in reach, and to every structure (more towards the middle, where it passes over them). */
 	public float dps = 36f, buildingDps = 48f;
@@ -67,6 +67,21 @@ public class TornadoBulletType extends BulletType{
 		public int phase;
 		public float timer, angle, radius;
 		public final arc.math.geom.Vec2 dir = new arc.math.geom.Vec2();
+	}
+
+	@Override
+	public float stormRadius(){
+		return radius;
+	}
+
+	@Override
+	public boolean directional(){
+		return true;
+	}
+
+	@Override
+	public float stormReach(){
+		return speed * lifetime;
 	}
 
 	public TornadoBulletType(){

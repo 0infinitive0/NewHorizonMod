@@ -17,7 +17,7 @@ import newhorizon.content.nuke.NukeStatus;
  * nearly stopped, weapons off) and takes a little damage; every enemy building that uses or makes power is switched off while it is in the storm;
  * and blue-violet arcs now and then strike enemies in it. The team that cast it and the neutral team are spared.
  */
-public class IonStormBulletType extends BulletType{
+public class IonStormBulletType extends BulletType implements newhorizon.expand.bullets.weather.Storm{
 	public float radius = 160f;
 	public float duration = 60f * 20f;
 	/** Ticks between two rounds of effects, and how long the pulse lasts on a unit after the last round that reached it. */
@@ -30,6 +30,11 @@ public class IonStormBulletType extends BulletType{
 	public int arcLength = 10;
 	public Color color = Color.valueOf("b58cff");
 	public WeatherLook look;
+
+	@Override
+	public float stormRadius(){
+		return radius;
+	}
 
 	public IonStormBulletType(){
 		super(0f, 0f);

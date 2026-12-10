@@ -34,7 +34,8 @@ import static mindustry.Vars.tilesize;
  * menu and starts picking a spot (see {@link NukeTargeting}), and a click within {@link #range} fires that ability there. Every ability shares one
  * cooldown, {@link #cooldownTime}, that starts when any of them is used. It needs power to fire.
  *
- * <p>Two configurations drive it, so the server and every client agree: an {@code Integer} picks the ability, a {@code Vec2} is the spot and fires it.
+ * <p>Two configurations drive it, so the server and every client agree: an {@code Integer} picks the ability, and the spot fires it: a {@code Vec2}
+ * (the spot alone) or a {@code Vec2[]} (the spot, and in the x of the second the heading the player turned the storm to; see {@link NukeTargeting.Preview}).
  * Both run on every machine (the storm is created everywhere so it can be seen; each storm only does damage on the server).
  */
 public class WeatherCrafter extends Block{
@@ -66,6 +67,11 @@ public class WeatherCrafter extends Block{
 			if(ability >= 0 && ability < storms.length) b.selected = ability;
 		});
 		config(Vec2.class, (WeatherCrafterBuild b, Vec2 spot) -> b.fire(spot));
+		config(Vec2[].class, (WeatherCrafterBuild b, Vec2[] pick) -> {
+			if(pick.length == 0) return;
+			if(pick.length > 1 && Float.isFinite(pick[1].x)) b.heading = Mathf.mod(pick[1].x, 360f);
+			b.fire(pick[0]);
+		});
 	}
 
 	@Override
@@ -107,6 +113,8 @@ public class WeatherCrafter extends Block{
 		/** Ticks until the next ability can be used; zero means ready. */
 		public float cooldown;
 		public int selected;
+		/** The way the last storm was turned to, in degrees: a tornado walks along it and meteors fall along it. The picker starts from it, and the default is straight down the screen, as the meteors have always fallen. */
+		public float heading = 295f;
 		/** Spins up while it is working a storm, for the glow. */
 		public float charge;
 
@@ -120,8 +128,8 @@ public class WeatherCrafter extends Block{
 			if(spot == null || dst(spot.x, spot.y) > range) return;
 			cooldown = cooldownTime;
 			charge = 1f;
-			//The heading (the tornado walks that way) comes from the spot alone, so that every machine agrees on it.
-			storms[selected].create(this, team, spot.x, spot.y, Mathf.mod(spot.x * 13f + spot.y * 7f, 360f));
+			//The heading is part of the configuration, so every machine has the same one.
+			storms[selected].create(this, team, spot.x, spot.y, heading);
 			newhorizon.expand.bullets.weather.WeatherFx.beam.at(x, y, 0f, looks[selected] == null ? glow : looks[selected].glow, new Vec2(spot));
 			Sounds.explosion.at(spot.x, spot.y, 0.9f);
 		}
@@ -130,6 +138,14 @@ public class WeatherCrafter extends Block{
 		public void updateTile(){
 			cooldown = Math.max(0f, cooldown - Time.delta * (efficiency > 0.5f ? 1f : 0f));
 			charge = Mathf.lerpDelta(charge, 0f, 0.01f);
+		}
+
+		/** How the picker shows ability {@code index}: its radius, and its heading if it has one. */
+		public NukeTargeting.Preview preview(int index){
+			newhorizon.expand.bullets.weather.Storm storm = storms[index] instanceof newhorizon.expand.bullets.weather.Storm st ? st : null;
+			Color c = looks[index] == null ? glow : looks[index].glow;
+			if(storm == null) return new NukeTargeting.Preview(0f, false, 0f, heading, c);
+			return new NukeTargeting.Preview(storm.stormRadius(), storm.directional(), storm.stormReach(), heading, c);
 		}
 
 		@Override
@@ -146,7 +162,7 @@ public class WeatherCrafter extends Block{
 						b.add(Core.bundle.get("nh.weather." + labels[index])).growX().left();
 					}, Styles.defaultt, () -> {
 						configure(index);
-						NukeTargeting.begin(this, range);
+						NukeTargeting.begin(this, range, preview(index));
 					}).size(260f, 44f).disabled(b -> !ready());
 					if(i % 2 == 1 || i == storms.length - 1) t.row();
 				}
@@ -180,6 +196,12 @@ public class WeatherCrafter extends Block{
 			super.write(write);
 			write.f(cooldown);
 			write.b(selected);
+			write.f(heading);
+		}
+
+		@Override
+		public byte version(){
+			return 1;
 		}
 
 		@Override
@@ -187,6 +209,7 @@ public class WeatherCrafter extends Block{
 			super.read(read, revision);
 			cooldown = read.f();
 			selected = read.b();
+			if(revision >= 1) heading = read.f();
 		}
 	}
 }

@@ -15,12 +15,17 @@ import newhorizon.expand.units.spore.BlightInfection;
  * (and one more stack of it, see {@link BlightInfection}); Blight hurts over time, slows a little, and an infected unit that dies bursts into Spore
  * Motes. It does not hurt buildings. The team that cast it and the neutral team are spared.
  */
-public class PlagueFogBulletType extends BulletType{
+public class PlagueFogBulletType extends BulletType implements newhorizon.expand.bullets.weather.Storm{
 	public float radius = 170f;
 	public float duration = 60f * 25f;
 	/** Ticks between two rounds; each round adds one stack. */
 	public float interval = 60f * 3f;
 	public WeatherLook look;
+
+	@Override
+	public float stormRadius(){
+		return radius;
+	}
 
 	public PlagueFogBulletType(){
 		super(0f, 0f);

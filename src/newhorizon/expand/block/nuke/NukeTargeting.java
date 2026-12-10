@@ -5,16 +5,22 @@ import arc.Events;
 import arc.graphics.Color;
 import arc.graphics.g2d.Draw;
 import arc.graphics.g2d.Lines;
+import arc.graphics.g2d.Fill;
 import arc.input.KeyCode;
 import arc.math.Mathf;
 import arc.math.geom.Vec2;
+import arc.scene.event.Touchable;
+import arc.scene.ui.ImageButton;
+import arc.scene.ui.layout.Table;
 import arc.util.Time;
 import arc.util.Tmp;
 import mindustry.Vars;
 import mindustry.game.EventType;
 import mindustry.gen.Building;
+import mindustry.gen.Icon;
 import mindustry.graphics.Layer;
 import mindustry.input.Binding;
+import mindustry.ui.Styles;
 import newhorizon.expand.units.nuke.NukeDefense;
 
 /**
@@ -35,6 +41,42 @@ public class NukeTargeting{
 
 	/** How far a press has to move on the screen before it counts as a drag, in pixels. */
 	private static final float dragThreshold = 12f;
+	/** How fast a heading turns while a rotate key or button is held, in degrees per tick. */
+	private static final float turnSpeed = 1.8f;
+
+	/** What is shown at the cursor while a spot is picked for a storm, and the heading the player is turning. */
+	private static Preview preview;
+	/** The on-screen rotate and cancel buttons, for devices without the keys. */
+	private static Table hud;
+
+	/**
+	 * A storm as the picker shows it: the area it covers is drawn around the cursor and, if it has a heading, an arrow along it that can be
+	 * turned (the left and right arrow keys, or the buttons) before the click. When there is one the click sends a {@code Vec2[]}:
+	 * the spot, and the heading in the x of a second {@code Vec2}.
+	 */
+	public static class Preview{
+		/** The radius of the area it covers, in world units; zero or less draws none. */
+		public float radius;
+		/** Whether it has a heading the player can turn. */
+		public boolean directional;
+		/** How far its centre travels along the heading, in world units; zero draws a short arrow only. */
+		public float reach;
+		/** Degrees, counter-clockwise from the right. Starts as the one given and is turned by the player. */
+		public float heading;
+		public Color color = Color.scarlet;
+
+		public Preview(float radius, boolean directional, float reach, float heading, Color color){
+			this.radius = radius;
+			this.directional = directional;
+			this.reach = reach;
+			this.heading = Mathf.mod(heading, 360f);
+			if(color != null) this.color = color;
+		}
+
+		public void turn(float degrees){
+			heading = Mathf.mod(heading + degrees, 360f);
+		}
+	}
 
 	public static void begin(NukeLauncher.NukeLauncherBuild launcher){
 		begin(launcher, -1f);
@@ -42,6 +84,11 @@ public class NukeTargeting{
 
 	/** Starts picking a point on the map for {@code block}: a click sends it as a {@code Vec2} configuration, within {@code range} of the block if that is above zero. */
 	public static void begin(Building block, float range){
+		begin(block, range, null);
+	}
+
+	/** Like {@link #begin(Building, float)}, and shows {@code storm} at the cursor; the click then sends the spot and heading as a {@code Vec2[]}. */
+	public static void begin(Building block, float range, Preview storm){
 		if(Vars.headless) return;
 		if(!hooked){
 			hooked = true;
@@ -54,10 +101,46 @@ public class NukeTargeting{
 		if(!Vars.control.input.inputLocks.contains(lock)) Vars.control.input.inputLocks.add(lock);
 		pending = block;
 		pendingRange = range;
+		preview = storm;
 		touching = dragged = false;
 		startFrame = Core.graphics.getFrameId();
 		Vars.control.input.config.hideConfig();
-		Vars.ui.showInfoToast(Core.bundle.get("nh.nuke.pick"), 5f);
+		Vars.ui.showInfoToast(Core.bundle.get(storm != null && storm.directional ? "nh.weather.pickturn" : "nh.nuke.pick"), 6f);
+		if(storm != null) showHud(storm);
+	}
+
+	/** The heading read-out, the two turn buttons (held to keep turning) and a cancel button, at the bottom of the screen. */
+	private static void showHud(Preview storm){
+		hideHud();
+		Table root = new Table();
+		root.name = "nh-pick-hud";
+		root.setFillParent(true);
+		root.touchable = Touchable.childrenOnly;
+		root.bottom();
+		root.table(Styles.black6, t -> {
+			t.margin(6f);
+			if(storm.directional){
+				ImageButton left = t.button(Icon.undo, Styles.defaulti, () -> {}).size(48f).get();
+				left.update(() -> {
+					if(left.isPressed()) storm.turn(turnSpeed * Time.delta);
+				});
+				t.label(() -> Core.bundle.format("nh.weather.heading", Math.round(storm.heading))).width(110f).get().setAlignment(arc.util.Align.center);
+				ImageButton right = t.button(Icon.redo, Styles.defaulti, () -> {}).size(48f).get();
+				right.update(() -> {
+					if(right.isPressed()) storm.turn(-turnSpeed * Time.delta);
+				});
+			}
+			t.button(Icon.cancel, Styles.defaulti, NukeTargeting::finish).size(48f).padLeft(storm.directional ? 12f : 0f);
+		}).padBottom(70f);
+		hud = root;
+		Vars.ui.hudGroup.addChild(root);
+	}
+
+	private static void hideHud(){
+		if(hud != null){
+			hud.remove();
+			hud = null;
+		}
 	}
 
 	public static boolean waiting(){
@@ -70,7 +153,9 @@ public class NukeTargeting{
 	/** Ends the pick and gives the camera back. */
 	private static void finish(){
 		pending = null;
+		preview = null;
 		touching = dragged = false;
+		hideHud();
 	}
 
 	private static void tick(){
@@ -85,6 +170,11 @@ public class NukeTargeting{
 		}
 
 		if(!Core.scene.hasField() && !Core.scene.hasKeyboard()){
+			if(preview != null && preview.directional){
+				//The arrow keys turn the heading; the left one counter-clockwise, as on the map.
+				if(Core.input.keyDown(KeyCode.left)) preview.turn(turnSpeed * Time.delta);
+				if(Core.input.keyDown(KeyCode.right)) preview.turn(-turnSpeed * Time.delta);
+			}
 			float speed = (Core.input.keyDown(Binding.boost) ? 14f : 7f) * Time.delta;
 			float dx = Core.input.axis(Binding.moveX), dy = Core.input.axis(Binding.moveY);
 			if(dx != 0f || dy != 0f) Core.camera.position.add(Tmp.v1.set(dx, dy).nor().scl(speed));
@@ -118,10 +208,53 @@ public class NukeTargeting{
 					Vars.ui.showInfoToast(Core.bundle.get("nh.nuke.cloaked"), 3f);
 					return;
 				}
-				pending.configure(new Vec2(world.x, world.y));
+				pending.configure(preview == null ? new Vec2(world.x, world.y) : new Vec2[]{new Vec2(world.x, world.y), new Vec2(preview.heading, 0f)});
 				finish();
 			}
 		}
+	}
+
+	/**
+	 * The storm at the cursor: the area it covers, and for one with a heading an arrow along it (for a storm that travels, the whole path
+	 * with the area it would end on). Grey when the spot cannot be picked.
+	 */
+	private static void drawPreview(Vec2 at, boolean blocked){
+		Preview p = preview;
+		Color c = blocked ? Color.gray : p.color;
+		if(p.radius > 0f){
+			Draw.color(c, 0.14f);
+			Fill.circle(at.x, at.y, p.radius);
+			Draw.color(c, 0.9f);
+			Lines.stroke(2f);
+			Lines.circle(at.x, at.y, p.radius);
+		}
+		if(!p.directional) return;
+
+		float dx = Mathf.cosDeg(p.heading), dy = Mathf.sinDeg(p.heading);
+		//The shaft starts at the edge of the area so it does not cover it; a storm that stays has a short arrow.
+		float from = Math.max(p.radius, 16f) * 0.35f;
+		float len = p.reach > 0f ? p.reach : Math.max(p.radius, 32f) * 1.6f;
+		float ex = at.x + dx * len, ey = at.y + dy * len;
+		Draw.color(c, 0.85f);
+		Lines.stroke(2.5f);
+		if(p.reach > 0f){
+			//Where it ends up: the same area, fainter, with the path dashed up to it. (It bends on the way, so this is the general run.)
+			Lines.dashLine(at.x + dx * from, at.y + dy * from, ex, ey, Math.max(2, (int)(len / 18f)));
+			if(p.radius > 0f){
+				Draw.color(c, 0.07f);
+				Fill.circle(ex, ey, p.radius);
+				Draw.color(c, 0.5f);
+				Lines.stroke(1.5f);
+				Lines.circle(ex, ey, p.radius);
+			}
+		}else{
+			Lines.line(at.x + dx * from, at.y + dy * from, ex, ey);
+		}
+		//The arrowhead at the end, and a knob where the arrow leaves the area, to show it can be turned.
+		Draw.color(c, 0.95f);
+		float head = 16f + Math.min(p.radius, 120f) * 0.1f;
+		Fill.tri(ex, ey, ex - dx * head - dy * head * 0.55f, ey - dy * head + dx * head * 0.55f, ex - dx * head + dy * head * 0.55f, ey - dy * head - dx * head * 0.55f);
+		Fill.circle(at.x + dx * from, at.y + dy * from, 4f);
 	}
 
 	/** A cross and a line from the launcher at the cursor, so it is clear where the nuke would go. */
@@ -135,7 +268,9 @@ public class NukeTargeting{
 			Lines.stroke(1.2f);
 			Lines.circle(pending.x, pending.y, pendingRange);
 		}
-		Draw.color(tooFar || NukeDefense.cloaked(pending.team, world.x, world.y) ? Color.gray : Color.scarlet, 0.8f);
+		boolean blocked = tooFar || NukeDefense.cloaked(pending.team, world.x, world.y);
+		if(preview != null) drawPreview(world, blocked);
+		Draw.color(blocked ? Color.gray : Color.scarlet, 0.8f);
 		Lines.stroke(1.5f);
 		Lines.dashLine(pending.x, pending.y, world.x, world.y, (int)(pending.dst(world.x, world.y) / 14f));
 		Lines.circle(world.x, world.y, 14f);

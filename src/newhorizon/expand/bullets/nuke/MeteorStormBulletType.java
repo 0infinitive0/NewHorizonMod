@@ -27,7 +27,7 @@ import newhorizon.content.nuke.NukeFx;
  * <p>The spots and the times are worked out from the bullet's id and clock alone (meteor {@code i} starts at {@code i * interval}), so
  * nothing about the meteors is stored and every side draws the same shower; the damage is done on the server only.
  */
-public class MeteorStormBulletType extends BulletType{
+public class MeteorStormBulletType extends BulletType implements newhorizon.expand.bullets.weather.Storm{
 	public float radius = 220f;
 	/** How long meteors keep starting to fall, ticks between two, and how long one takes to fall. */
 	public float duration = 60f * 10f, interval = 12f, fall = 48f;
@@ -37,8 +37,20 @@ public class MeteorStormBulletType extends BulletType{
 	public Color color = Color.valueOf("d9822b");
 	/** The nuke's storm hurts everyone under it; set this and the meteors spare the team that fired them (the Weather Crafter's). */
 	public boolean enemiesOnly;
+	/** If set, the meteors come in along the storm's heading (the bullet's rotation, so the Weather Crafter's picker can turn it); otherwise from the same fixed side. */
+	public boolean directional;
 	/** If set, the storm is drawn as a weather event (a cloud, embers, smoke trails, scorch marks); left empty the shower looks as the nuke's does. */
 	public newhorizon.expand.bullets.weather.WeatherLook look;
+
+	@Override
+	public float stormRadius(){
+		return radius;
+	}
+
+	@Override
+	public boolean directional(){
+		return directional;
+	}
 
 	public MeteorStormBulletType(){
 		super(0f, 0f);
@@ -106,7 +118,7 @@ public class MeteorStormBulletType extends BulletType{
 			float[] at = spot(b, i);
 			Rand rand = new Rand(b.id * 31L + i * 17L);
 			//It comes in from the same side, a little different each time, and grows as it nears.
-			float angle = 115f + rand.range(22f), height = 250f * (1f - t) * (1f - t * 0.2f);
+			float angle = (directional ? b.rotation() + 180f : 115f) + rand.range(22f), height = 250f * (1f - t) * (1f - t * 0.2f);
 			float mx = at[0] + Mathf.cosDeg(angle) * height, my = at[1] + Mathf.sinDeg(angle) * height;
 			float size = 5f + 6f * t + rand.random(0f, 3f);
 			//In a weather event the meteor comes out of the cloud: it fades in over its first fifth.

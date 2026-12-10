@@ -79,6 +79,7 @@ public class WeatherBlocks{
 			color = Color.valueOf("d9822b");
 			look = meteorLook;
 			enemiesOnly = true;
+			directional = true;
 		}};
 
 		lightningStorm = new LightningStormBulletType();
@@ -138,6 +139,7 @@ public class WeatherBlocks{
 			color = Color.valueOf("d9822b");
 			look = meteorLook;
 			enemiesOnly = true;
+			directional = true;
 		}};
 
 		//Fog of War: a pale, dense, low cloud with a thick white haze and nothing falling.

@@ -29,7 +29,7 @@ import mindustry.type.StatusEffect;
  * on a random enemy unit or building in the circle, the rest at a random spot. A bolt does {@link #boltDamage} in a small blast and throws
  * chain lightning around it; it spares the team that cast the storm (the bullet's team).
  */
-public class LightningStormBulletType extends BulletType{
+public class LightningStormBulletType extends BulletType implements newhorizon.expand.bullets.weather.Storm{
 	public float radius = 144f;
 	public float duration = 60f * 16f, interval = 8f;
 	public float boltDamage = 120f, blastRadius = 28f;
@@ -44,6 +44,11 @@ public class LightningStormBulletType extends BulletType{
 
 	/** How the storm looks (the cloud and the rain); the bolts themselves are {@link WeatherFx#bolt}. */
 	public WeatherLook look;
+
+	@Override
+	public float stormRadius(){
+		return radius;
+	}
 
 	public LightningStormBulletType(){
 		super(0f, 0f);
