@@ -30,7 +30,7 @@ import newhorizon.expand.block.nuke.NukeTargeting;
 import static mindustry.Vars.tilesize;
 
 /**
- * Makes weather on a spot of the map. Its menu has one button per ability (Meteor Strike, Lightning Storm, Napalm Rain, Tornado, Earthquake, Blizzard, Plague Fog, Ion Storm, Meteor Shower, Fog of War); a button closes the
+ * Makes weather on a spot of the map. Its menu has one button per ability (Meteor Strike, Lightning Storm, Napalm Rain, Tornado, Earthquake, Blizzard, Plague Fog, Ion Storm, Meteor Shower, Fog of War, Wind Blast, Tidal Wave); a button closes the
  * menu and starts picking a spot (see {@link NukeTargeting}), and a click within {@link #range} fires that ability there. Every ability shares one
  * cooldown, {@link #cooldownTime}, that starts when any of them is used. It needs power to fire.
  *
@@ -46,9 +46,9 @@ public class WeatherCrafter extends Block{
 	/** The abilities, in the order of the buttons; {@link #storms}, {@link #icons} and {@link #labels} line up with it. */
 	public BulletType[] storms = {};
 	/** How each ability looks (its colour tints the beam), lined up with {@link #storms}. */
-	public newhorizon.expand.bullets.weather.WeatherLook[] looks = new newhorizon.expand.bullets.weather.WeatherLook[10];
-	public String[] labels = {"meteor", "lightning", "napalm", "tornado", "earthquake", "blizzard", "plague", "ion", "shower", "fog"};
-	public TextureRegion[] icons = new TextureRegion[10];
+	public newhorizon.expand.bullets.weather.WeatherLook[] looks = new newhorizon.expand.bullets.weather.WeatherLook[12];
+	public String[] labels = {"meteor", "lightning", "napalm", "tornado", "earthquake", "blizzard", "plague", "ion", "shower", "fog", "wind", "tide"};
+	public TextureRegion[] icons = new TextureRegion[12];
 	public TextureRegion topRegion;
 	public Color glow = Color.valueOf("8fd3ff");
 

@@ -15,7 +15,9 @@ import newhorizon.expand.bullets.weather.IonStormBulletType;
 import newhorizon.expand.bullets.weather.LightningStormBulletType;
 import newhorizon.expand.bullets.weather.PlagueFogBulletType;
 import newhorizon.expand.bullets.weather.NapalmRainBulletType;
+import newhorizon.expand.bullets.weather.TidalWaveBulletType;
 import newhorizon.expand.bullets.weather.WeatherLook;
+import newhorizon.expand.bullets.weather.WindBlastBulletType;
 
 import static mindustry.type.ItemStack.with;
 
@@ -34,7 +36,9 @@ public class WeatherBlocks{
 	public static TornadoBulletType tornado;
 	public static QuakeBulletType quake;
 	public static BlizzardBulletType blizzard;
-	public static WeatherLook plagueLook, ionLook, fogLook;
+	public static WeatherLook plagueLook, ionLook, fogLook, windLook, tideLook;
+	public static WindBlastBulletType windBlast;
+	public static TidalWaveBulletType tidalWave;
 	public static PlagueFogBulletType plagueFog;
 	public static IonStormBulletType ionStorm;
 	public static MeteorStormBulletType meteorShower;
@@ -150,13 +154,28 @@ public class WeatherBlocks{
 		fogOfWar = new FogOfWarBulletType();
 		fogOfWar.look = fogLook;
 
+		//Wind Blast: a thin pale cloud and a low dust haze; the streaks of wind are the storm's own. 14 s, a 160-wide gale.
+		windLook = new WeatherLook(Color.valueOf("7d8794"), Color.valueOf("dfe9f2"), Color.valueOf("f2f6fa"), WeatherLook.Fall.none);
+		windLook.glowAlpha = 0.06f;
+		windLook.haze = true;
+		windLook.hazeAlpha = 1.2f;
+		windBlast = new WindBlastBulletType();
+		windBlast.look = windLook;
+
+		//Tidal Wave: a heavy blue-grey cloud with rain; three walls of water roll through a 210-wide circle.
+		tideLook = new WeatherLook(Color.valueOf("24323f"), Color.valueOf("4fa8e8"), Color.valueOf("b8dcf5"), WeatherLook.Fall.streaks);
+		tideLook.wind = 0.25f;
+		tideLook.glowAlpha = 0.14f;
+		tidalWave = new TidalWaveBulletType();
+		tidalWave.look = tideLook;
+
 		weatherCrafter = new WeatherCrafter("weather-crafter"){{
 			requirements(Category.effect, with(Items.phaseFabric, 120, Items.surgeAlloy, 150, Items.plastanium, 150, Items.thorium, 250, Items.silicon, 350));
 			health = 4200;
 			armor = 6f;
 			consumePower(6f);
-			storms = new mindustry.entities.bullet.BulletType[]{meteorStrike, lightningStorm, napalmRain, tornado, quake, blizzard, plagueFog, ionStorm, meteorShower, fogOfWar};
-			looks = new WeatherLook[]{meteorLook, lightningLook, napalmLook, tornadoLook, quakeLook, blizzardLook, plagueLook, ionLook, meteorLook, fogLook};
+			storms = new mindustry.entities.bullet.BulletType[]{meteorStrike, lightningStorm, napalmRain, tornado, quake, blizzard, plagueFog, ionStorm, meteorShower, fogOfWar, windBlast, tidalWave};
+			looks = new WeatherLook[]{meteorLook, lightningLook, napalmLook, tornadoLook, quakeLook, blizzardLook, plagueLook, ionLook, meteorLook, fogLook, windLook, tideLook};
 		}};
 
 		blightMine = new BlightMine("blight-mine"){{

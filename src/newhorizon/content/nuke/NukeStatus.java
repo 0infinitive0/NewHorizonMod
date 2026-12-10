@@ -23,6 +23,10 @@ public class NukeStatus{
 	public static StatusEffect blinded;
 	/** Cannot turn: the body and the rotating weapons keep facing the way they were (see TurnLock). Gives no other effect. */
 	public static StatusEffect turnLocked;
+	/** Caught in a wind blast: it cannot walk against the wind. */
+	public static StatusEffect windswept;
+	/** Hit by a tidal wave: soaked and slowed, and not hit again by the same wave. */
+	public static StatusEffect tideSoaked;
 
 	public static void load(){
 		irradiated = new StatusEffect("irradiated"){{
@@ -67,6 +71,19 @@ public class NukeStatus{
 			effect = Fx.none;
 		}};
 		newhorizon.expand.status.Blind.hook(blinded);
+
+		windswept = new StatusEffect("windswept"){{
+			color = Color.valueOf("dfe9f2");
+			speedMultiplier = 0.55f;
+			effect = Fx.none;
+		}};
+
+		tideSoaked = new StatusEffect("tide-soaked"){{
+			color = Color.valueOf("4fa8e8");
+			speedMultiplier = 0.65f;
+			effect = Fx.wet;
+			effectChance = 0.1f;
+		}};
 
 		turnLocked = new StatusEffect("turn-locked"){{
 			color = Color.valueOf("9fb4cc");
