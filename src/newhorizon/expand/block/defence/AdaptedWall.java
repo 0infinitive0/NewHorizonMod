@@ -14,14 +14,12 @@ import mindustry.world.blocks.defense.Wall;
 
 /**
  * A wall that adapts to being hit: for every point of damage that reaches it, its maximum health grows by {@link #growth} points (and it is healed by
- * as much, so a blow costs it only the rest), up to {@link #maxGrowth} times what it was built with. What it has grown stays, is saved, and is not lost
- * when it is mended. A wall that has seen a lot of fighting is a much bigger wall.
+ * as much, so a blow costs it only the rest), with no limit. What it has grown stays, is saved, and is not lost when it is mended. A wall that has seen a
+ * lot of fighting is a much bigger wall.
  */
 public class AdaptedWall extends Wall{
 	/** Maximum health gained per point of damage taken. */
-	public float growth = 0.3f;
-	/** The most it can gain, as a multiple of its built health. */
-	public float maxGrowth = 3f;
+	public float growth = 0.5f;
 	public Color adaptColor = Color.valueOf("9cf0a8");
 
 	public AdaptedWall(String name){
@@ -33,9 +31,10 @@ public class AdaptedWall extends Wall{
 	public void setBars(){
 		super.setBars();
 		addBar("adapted", (AdaptedWallBuild b) -> new Bar(
-			() -> arc.Core.bundle.format("nh.adapted.bar", (int)b.grown, (int)(health * maxGrowth)),
+			() -> arc.Core.bundle.format("nh.adapted.bar", (int)b.grown),
 			() -> adaptColor,
-			() -> b.grown / (health * maxGrowth)
+			//The share of its maximum health that it has grown.
+			() -> b.grown / (health + b.grown)
 		));
 	}
 
@@ -52,7 +51,7 @@ public class AdaptedWall extends Wall{
 		@Override
 		public float handleDamage(float amount){
 			if(amount <= 0f) return amount;
-			float gain = Math.min(amount * growth, block.health * maxGrowth - grown);
+			float gain = amount * growth;
 			if(gain > 0f){
 				grown += gain;
 				applyGrowth();
@@ -72,7 +71,7 @@ public class AdaptedWall extends Wall{
 		public void draw(){
 			super.draw();
 			Draw.z(Layer.blockOver);
-			float f = Mathf.clamp(grown / (block.health * maxGrowth));
+			float f = grown / (block.health + grown);
 			Draw.color(adaptColor, 0.04f + 0.2f * f + flash * 0.4f);
 			Fill.rect(x, y, size * 8f - 6f, size * 8f - 6f);
 			Draw.reset();

@@ -125,14 +125,13 @@ public class FortressBlocks{
 			consumePower(2f);
 		}};
 
-		//Every point of damage adds 0.3 to its maximum health, up to three times what it was built with (1800 -> 7200).
+		//Every point of damage adds 0.5 to its maximum health, with no limit.
 		adaptedWall = new AdaptedWall("adapted-wall"){{
 			requirements(Category.defense, with(Items.titanium, 40, Items.thorium, 20, Items.silicon, 30, Items.plastanium, 12));
 			size = 2;
 			health = 1800;
 			armor = 4f;
-			growth = 0.3f;
-			maxGrowth = 3f;
+			growth = 0.5f;
 		}};
 
 		phaseDoor = new PhaseDoor("phase-door"){{
