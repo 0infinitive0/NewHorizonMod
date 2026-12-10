@@ -19,6 +19,8 @@ public class NukeStatus{
 	public static StatusEffect highAltitude;
 	/** Scorched by a Serpent's flames: cannot heal for a moment (see NoHeal). */
 	public static StatusEffect unhealable;
+	/** Lost in fog: an AI shooter with this cannot see farther than a few tiles (see Blind). Gives no other effect. */
+	public static StatusEffect blinded;
 	/** Cannot turn: the body and the rotating weapons keep facing the way they were (see TurnLock). Gives no other effect. */
 	public static StatusEffect turnLocked;
 
@@ -59,6 +61,12 @@ public class NukeStatus{
 				newhorizon.expand.status.NoHeal.hold(unit);
 			}
 		};
+
+		blinded = new StatusEffect("blinded"){{
+			color = Color.valueOf("c9d1d9");
+			effect = Fx.none;
+		}};
+		newhorizon.expand.status.Blind.hook(blinded);
 
 		turnLocked = new StatusEffect("turn-locked"){{
 			color = Color.valueOf("9fb4cc");

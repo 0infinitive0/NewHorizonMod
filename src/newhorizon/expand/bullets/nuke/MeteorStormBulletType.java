@@ -32,6 +32,8 @@ public class MeteorStormBulletType extends BulletType{
 	/** How long meteors keep starting to fall, ticks between two, and how long one takes to fall. */
 	public float duration = 60f * 10f, interval = 12f, fall = 48f;
 	public float impactRadius = 34f, impactDamage = 450f;
+	/** How the meteors are spread over the circle: 0.5 is evenly (the default); higher gathers them toward the middle (1 or more is a tight, focused fall). */
+	public float focus = 0.5f;
 	public Color color = Color.valueOf("d9822b");
 	/** The nuke's storm hurts everyone under it; set this and the meteors spare the team that fired them (the Weather Crafter's). */
 	public boolean enemiesOnly;
@@ -63,7 +65,7 @@ public class MeteorStormBulletType extends BulletType{
 	/** Where meteor {@code i} of the shower round this bullet lands. */
 	public float[] spot(Bullet b, int i){
 		Rand rand = new Rand(b.id * 7919L + i * 104729L);
-		float a = rand.random(360f), d = Mathf.sqrt(rand.nextFloat()) * (radius - impactRadius * 0.5f);
+		float a = rand.random(360f), d = (focus == 0.5f ? Mathf.sqrt(rand.nextFloat()) : Mathf.pow(rand.nextFloat(), focus)) * (radius - impactRadius * 0.5f);
 		return new float[]{b.x + Mathf.cosDeg(a) * d, b.y + Mathf.sinDeg(a) * d};
 	}
 

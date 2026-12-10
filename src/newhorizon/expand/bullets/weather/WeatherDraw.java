@@ -152,7 +152,7 @@ public class WeatherDraw{
 			float drift = ((b.time * rand.random(0.15f, 0.35f) / radius + rand.nextFloat()) % 1f - 0.5f) * radius * 0.5f;
 			float r = radius * rand.random(0.18f, 0.3f);
 			Draw.color(Color.white, look.glow, 0.4f);
-			Draw.alpha(0.09f * f);
+			Draw.alpha(Math.min(0.9f, 0.09f * look.hazeAlpha) * f);
 			Fill.circle(b.x + Mathf.cosDeg(a) * d + drift, b.y + Mathf.sinDeg(a) * d * 0.8f + Mathf.sin(b.time / 50f + i) * 4f, r);
 		}
 	}

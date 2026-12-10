@@ -10,7 +10,10 @@ import newhorizon.expand.bullets.nuke.MeteorStormBulletType;
 import newhorizon.expand.bullets.nuke.QuakeBulletType;
 import newhorizon.expand.bullets.nuke.TornadoBulletType;
 import newhorizon.expand.bullets.weather.BlizzardBulletType;
+import newhorizon.expand.bullets.weather.FogOfWarBulletType;
+import newhorizon.expand.bullets.weather.IonStormBulletType;
 import newhorizon.expand.bullets.weather.LightningStormBulletType;
+import newhorizon.expand.bullets.weather.PlagueFogBulletType;
 import newhorizon.expand.bullets.weather.NapalmRainBulletType;
 import newhorizon.expand.bullets.weather.WeatherLook;
 
@@ -31,6 +34,11 @@ public class WeatherBlocks{
 	public static TornadoBulletType tornado;
 	public static QuakeBulletType quake;
 	public static BlizzardBulletType blizzard;
+	public static WeatherLook plagueLook, ionLook, fogLook;
+	public static PlagueFogBulletType plagueFog;
+	public static IonStormBulletType ionStorm;
+	public static MeteorStormBulletType meteorShower;
+	public static FogOfWarBulletType fogOfWar;
 
 	public static void load(){
 		//Ember sky: a dark brown cloud with a hot underside that pulses as each meteor leaves it, and ash and embers drifting down.
@@ -100,13 +108,53 @@ public class WeatherBlocks{
 		blizzard = new BlizzardBulletType();
 		blizzard.look = blizzardLook;
 
+		//Plague Fog: a sickly green-brown cloud, a thick green haze and spores rising from the ground.
+		plagueLook = new WeatherLook(Color.valueOf("3b4526"), Color.valueOf("a8d85c"), Color.valueOf("c8e68a"), WeatherLook.Fall.none);
+		plagueLook.glowAlpha = 0.18f;
+		plagueLook.pulsePeriod = 160f;
+		plagueLook.risingEmbers = true;
+		plagueLook.haze = true;
+		plagueLook.hazeAlpha = 1.8f;
+		plagueFog = new PlagueFogBulletType();
+		plagueFog.look = plagueLook;
+
+		//Ion Storm: a dark blue-violet cloud with a nervous glow; the arcs are its own bolts.
+		ionLook = new WeatherLook(Color.valueOf("26264a"), Color.valueOf("b58cff"), Color.valueOf("d6c2ff"), WeatherLook.Fall.none);
+		ionLook.glowAlpha = 0.35f;
+		ionLook.pulsePeriod = 36f;
+		ionLook.groundGlow = true;
+		ionStorm = new IonStormBulletType();
+		ionStorm.look = ionLook;
+
+		//Meteor Shower: the meteor storm made small, long and focused: 100 wide, 40 s, one meteor every 6 ticks, most of them near the middle.
+		meteorShower = new MeteorStormBulletType(){{
+			radius = 100f;
+			duration = 60f * 40f;
+			interval = 6f;
+			fall = 48f;
+			impactRadius = 26f;
+			impactDamage = 520f;
+			focus = 1.5f;
+			color = Color.valueOf("d9822b");
+			look = meteorLook;
+			enemiesOnly = true;
+		}};
+
+		//Fog of War: a pale, dense, low cloud with a thick white haze and nothing falling.
+		fogLook = new WeatherLook(Color.valueOf("8d97a3"), Color.valueOf("dde3ea"), Color.valueOf("ffffff"), WeatherLook.Fall.none);
+		fogLook.glowAlpha = 0.05f;
+		fogLook.haze = true;
+		fogLook.hazeAlpha = 3f;
+		fogOfWar = new FogOfWarBulletType();
+		fogOfWar.look = fogLook;
+
 		weatherCrafter = new WeatherCrafter("weather-crafter"){{
 			requirements(Category.effect, with(Items.phaseFabric, 120, Items.surgeAlloy, 150, Items.plastanium, 150, Items.thorium, 250, Items.silicon, 350));
 			health = 4200;
 			armor = 6f;
 			consumePower(6f);
-			storms = new mindustry.entities.bullet.BulletType[]{meteorStrike, lightningStorm, napalmRain, tornado, quake, blizzard};
-			looks = new WeatherLook[]{meteorLook, lightningLook, napalmLook, tornadoLook, quakeLook, blizzardLook};
+			storms = new mindustry.entities.bullet.BulletType[]{meteorStrike, lightningStorm, napalmRain, tornado, quake, blizzard, plagueFog, ionStorm, meteorShower, fogOfWar};
+			looks = new WeatherLook[]{meteorLook, lightningLook, napalmLook, tornadoLook, quakeLook, blizzardLook, plagueLook, ionLook, meteorLook, fogLook};
 		}};
 
 		blightMine = new BlightMine("blight-mine"){{

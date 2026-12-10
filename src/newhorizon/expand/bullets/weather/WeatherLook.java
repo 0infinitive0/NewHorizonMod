@@ -23,6 +23,8 @@ public class WeatherLook{
 	public boolean risingEmbers, groundGlow;
 	/** A pale frost on the ground under the cloud, and a low white haze drifting through it. */
 	public boolean frost, haze;
+	/** How thick the haze is, as a multiple of the usual. */
+	public float hazeAlpha = 1f;
 
 	public WeatherLook(){
 	}
