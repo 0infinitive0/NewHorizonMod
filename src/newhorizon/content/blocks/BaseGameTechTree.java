@@ -85,6 +85,7 @@ public class BaseGameTechTree{
 		child(find(Blocks.plastaniumWall), FortressBlocks.mirrorWall);
 		child(find(Blocks.thoriumWall), FortressBlocks.aegisWall);
 		child(find(Blocks.thoriumWall), FortressBlocks.capacitorWall);
+		child(find(Blocks.titaniumWallLarge), FortressBlocks.adaptedWall);
 		child(find(Blocks.surgeWall), FortressBlocks.dynamoWall);
 		child(find(Blocks.surgeWall), FortressBlocks.arcWall);
 		child(find(Blocks.plastaniumWall), FortressBlocks.regenWall);

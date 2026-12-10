@@ -7,6 +7,7 @@ import mindustry.entities.bullet.LaserBulletType;
 import mindustry.type.Category;
 import mindustry.type.StatusEffect;
 import mindustry.world.blocks.defense.ForceProjector;
+import newhorizon.expand.block.defence.AdaptedWall;
 import newhorizon.expand.block.defence.AegisWall;
 import newhorizon.expand.block.defence.ArcWall;
 import newhorizon.expand.block.defence.CapacitorWall;
@@ -29,6 +30,7 @@ import static mindustry.type.ItemStack.with;
 public class FortressBlocks{
 	public static MirrorWall mirrorWall;
 	public static AegisWall aegisWall;
+	public static AdaptedWall adaptedWall;
 	public static CapacitorWall capacitorWall;
 	public static DynamoWall dynamoWall;
 	public static ArcWall arcWall;
@@ -121,6 +123,16 @@ public class FortressBlocks{
 			armor = 4f;
 			capacity = 8000f;
 			consumePower(2f);
+		}};
+
+		//Every point of damage adds 0.3 to its maximum health, up to three times what it was built with (1800 -> 7200).
+		adaptedWall = new AdaptedWall("adapted-wall"){{
+			requirements(Category.defense, with(Items.titanium, 40, Items.thorium, 20, Items.silicon, 30, Items.plastanium, 12));
+			size = 2;
+			health = 1800;
+			armor = 4f;
+			growth = 0.3f;
+			maxGrowth = 3f;
 		}};
 
 		phaseDoor = new PhaseDoor("phase-door"){{
