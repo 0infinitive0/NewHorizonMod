@@ -17,7 +17,7 @@ import mindustry.world.blocks.defense.Wall;
  * difference, at most {@link #rate} units; one wall on the grid charges the whole row.
  */
 public class WallPowerShare{
-	/** The most power one wall passes to a neighbour each tick, in power units. */
+	/** The most power one wall passes to a neighbour each tick, in power units (a power buffer passes at least a six-hundredth of what it holds in full, so a big one is not slow). */
 	public static float rate = 30f;
 	/** How much of the gap in fill (in power) is closed each step. */
 	public static final float closing = 0.5f;
@@ -96,7 +96,7 @@ public class WallPowerShare{
 				Seq<Building> list = Vars.indexer.getFlagged(data.team, BlockFlag.battery);
 				for(int i = 0; i < list.size; i++){
 					Building b = list.get(i);
-					if(!(b instanceof Store) && buffered(b)) share(b, delta, rate);
+					if(!(b instanceof Store) && buffered(b)) share(b, delta, Math.max(rate, b.block.consPower.capacity / 600f));
 				}
 			}
 		});

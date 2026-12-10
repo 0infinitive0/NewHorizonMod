@@ -8,6 +8,10 @@ import mindustry.type.Category;
 import mindustry.type.StatusEffect;
 import mindustry.world.blocks.defense.ForceProjector;
 import newhorizon.expand.block.defence.AegisWall;
+import newhorizon.expand.block.defence.ArcWall;
+import newhorizon.expand.block.defence.CapacitorWall;
+import newhorizon.expand.block.defence.DynamoWall;
+import newhorizon.expand.block.defence.RegenWall;
 import newhorizon.expand.block.defence.DomeWall;
 import newhorizon.expand.block.defence.FocusMender;
 import newhorizon.expand.block.defence.MirrorWall;
@@ -25,6 +29,10 @@ import static mindustry.type.ItemStack.with;
 public class FortressBlocks{
 	public static MirrorWall mirrorWall;
 	public static AegisWall aegisWall;
+	public static CapacitorWall capacitorWall;
+	public static DynamoWall dynamoWall;
+	public static ArcWall arcWall;
+	public static RegenWall regenWall;
 	public static PhaseDoor phaseDoor;
 	public static DomeWall domeWall;
 	public static ForceProjector shieldWall, bastionProjector;
@@ -74,6 +82,45 @@ public class FortressBlocks{
 			armor = 6f;
 			capacity = 4000f;
 			consumePower(3f);
+		}};
+
+		//A battery that is a wall: 60000 power, shared with the walls that touch it.
+		capacitorWall = new CapacitorWall("capacitor-wall"){{
+			requirements(Category.defense, with(Items.thorium, 30, Items.silicon, 40, Items.lead, 60, Items.graphite, 30));
+			size = 2;
+			health = 2200;
+			armor = 4f;
+			consumePowerBuffered(60000f);
+		}};
+
+		//A battery that makes 0.8 power for every point of damage that reaches it.
+		dynamoWall = new DynamoWall("dynamo-wall"){{
+			requirements(Category.defense, with(Items.thorium, 40, Items.silicon, 60, Items.lead, 40, Items.surgeAlloy, 14, Items.plastanium, 10));
+			size = 2;
+			health = 2800;
+			armor = 6f;
+			generateRatio = 0.8f;
+			consumePowerBuffered(24000f);
+		}};
+
+		//Two bolts of 34 at the nearest enemy within 11 tiles, 100 power a volley, twice a second at most, and an answer to being hit.
+		arcWall = new ArcWall("arc-wall"){{
+			requirements(Category.defense, with(Items.surgeAlloy, 20, Items.thorium, 40, Items.silicon, 50, Items.titanium, 40));
+			size = 2;
+			health = 2400;
+			armor = 4f;
+			capacity = 6000f;
+			consumePower(2f);
+		}};
+
+		//Mends itself 4.5% of its health a second and touching blocks half as much, for 60 and 30 power a pulse.
+		regenWall = new RegenWall("regen-wall"){{
+			requirements(Category.defense, with(Items.plastanium, 20, Items.thorium, 40, Items.silicon, 60, Items.metaglass, 30));
+			size = 2;
+			health = 2000;
+			armor = 4f;
+			capacity = 8000f;
+			consumePower(2f);
 		}};
 
 		phaseDoor = new PhaseDoor("phase-door"){{
