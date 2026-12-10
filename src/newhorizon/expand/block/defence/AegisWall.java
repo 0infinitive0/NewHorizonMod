@@ -23,7 +23,7 @@ public class AegisWall extends Wall{
 	public float damagePerPower = 4f;
 	/** Power put into the store each tick at full supply. */
 	public float chargeRate = 4f;
-	/** The most power that one wall hands to a touching Aegis Wall each tick: the walls in a row level their stores out. */
+	/** The most power that one wall hands to a touching wall that holds power each tick: the walls in a row level their stores out (see {@link WallPowerShare}). */
 	public float transferRate = 30f;
 	public Color shieldColor = Color.valueOf("7fe0ff");
 
@@ -47,10 +47,25 @@ public class AegisWall extends Wall{
 		addBar("store", (AegisWallBuild b) -> new Bar("stat.powercapacity", shieldColor, () -> b.store / capacity));
 	}
 
-	public class AegisWallBuild extends WallBuild{
+	public class AegisWallBuild extends WallBuild implements WallPowerShare.Store{
 		/** Power in the store. */
 		public float store;
 		public float hitFlash;
+
+		@Override
+		public float stored(){
+			return store;
+		}
+
+		@Override
+		public void stored(float value){
+			store = value;
+		}
+
+		@Override
+		public float capacity(){
+			return capacity;
+		}
 
 		/** What the store can still soak up, in damage. */
 		public float soak(){
@@ -78,19 +93,9 @@ public class AegisWall extends Wall{
 			share();
 		}
 
-		/** Hands half of the difference to every touching Aegis Wall that holds less, so power runs along a row of them. */
+		/** Hands part of the difference to every touching wall that holds power and holds a smaller share of its capacity, so power runs along a row of them. */
 		public void share(){
-			if(store <= 1f) return;
-			for(int i = 0; i < proximity.size; i++){
-				if(!(proximity.get(i) instanceof AegisWallBuild)) continue;
-				AegisWallBuild n = (AegisWallBuild)proximity.get(i);
-				float gap = store - n.store;
-				if(gap <= 1f) continue;
-				float move = Math.min(Math.min(gap / 2f, transferRate * Time.delta), Math.min(store, capacity - n.store));
-				if(move <= 0f) continue;
-				store -= move;
-				n.store += move;
-			}
+			WallPowerShare.share(this, Time.delta, transferRate);
 		}
 
 		@Override

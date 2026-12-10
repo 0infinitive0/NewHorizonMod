@@ -40,6 +40,7 @@ public class FortressBlocks{
 	public static StatusEffect domeLock;
 
 	public static void load(){
+		newhorizon.expand.block.defence.WallPowerShare.init();
 		domeLock = new StatusEffect("dome-lock"){{
 			color = Color.valueOf("c7a4ff");
 			speedMultiplier = 0.08f;
