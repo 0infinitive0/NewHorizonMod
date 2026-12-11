@@ -17,7 +17,6 @@ import mindustry.entities.Effect;
 import mindustry.entities.Units;
 import mindustry.entities.abilities.Ability;
 import mindustry.gen.Call;
-import mindustry.gen.Sounds;
 import mindustry.gen.Unit;
 import mindustry.graphics.Drawf;
 import mindustry.graphics.Layer;
@@ -105,7 +104,6 @@ public class SplitAbility extends Ability{
 			if(from.attackTarget != null) to.commandTarget(from.attackTarget);
 		}
 		Call.effect(splitFlash, unit.x, unit.y, Mathf.angle(copy.x - unit.x, copy.y - unit.y), color);
-		if(!Vars.headless && Sounds.shootArc != null) Sounds.shootArc.at(unit.x, unit.y, 1.6f, 0.5f);
 		return copy;
 	}
 
