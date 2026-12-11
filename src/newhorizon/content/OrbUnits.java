@@ -1,6 +1,8 @@
 package newhorizon.content;
 
 import arc.graphics.Color;
+import arc.struct.Seq;
+import mindustry.ai.UnitStance;
 import mindustry.ai.types.DefenderAI;
 import mindustry.content.Blocks;
 import mindustry.content.Fx;
@@ -9,6 +11,8 @@ import mindustry.entities.abilities.EnergyFieldAbility;
 import mindustry.gen.UnitEntity;
 import mindustry.type.UnitType;
 import mindustry.world.blocks.units.UnitFactory;
+import newhorizon.expand.units.ablility.SelfDestructAbility;
+import newhorizon.expand.units.ablility.SelfDestructStance;
 import newhorizon.expand.units.ablility.SplitAbility;
 
 import static mindustry.type.ItemStack.with;
@@ -20,8 +24,10 @@ import static mindustry.type.ItemStack.with;
  */
 public class OrbUnits{
 	public static UnitType aegisOrb;
+	public static UnitStance selfDestructStance;
 
 	public static void load(){
+		selfDestructStance = new SelfDestructStance();
 		aegisOrb = new UnitType("aegis-orb"){{
 			constructor = UnitEntity::create;
 			//The Oct's AI: it escorts the nearest friendly unit (else the core), and its field does the work around that unit.
@@ -53,6 +59,8 @@ public class OrbUnits{
 				effectRadius = 3f;
 			}});
 			abilities.add(new SplitAbility());
+			abilities.add(new SelfDestructAbility(){{ stance = selfDestructStance; }});
+			stances = Seq.with(UnitStance.stop, selfDestructStance);
 		}};
 
 		((UnitFactory)Blocks.airFactory).plans.add(new UnitFactory.UnitPlan(aegisOrb, 60f * 15f, with(Items.silicon, 30, Items.titanium, 20, Items.lead, 20)));

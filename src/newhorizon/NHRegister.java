@@ -44,6 +44,7 @@ public class NHRegister{
 		Net.registerPacket(LongInfoMessageCallPacket::new);
 		Net.registerPacket(newhorizon.expand.packets.DroneTypePacket::new);
 		Net.registerPacket(newhorizon.expand.packets.DroneStandDownPacket::new);
+		Net.registerPacket(newhorizon.expand.packets.SelfDestructPacket::new);
 	}
 	
 	public static void addTaskOnSave(Runnable runnable){

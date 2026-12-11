@@ -6,6 +6,8 @@ import mindustry.Vars;
 import mindustry.gen.Unit;
 import newhorizon.expand.packets.DroneStandDownPacket;
 import newhorizon.expand.packets.DroneTypePacket;
+import newhorizon.expand.packets.SelfDestructPacket;
+import newhorizon.expand.units.ablility.SelfDestructAbility;
 import newhorizon.expand.units.EnergyUnit;
 import newhorizon.expand.units.ablility.DroneBayAbility;
 import newhorizon.util.annotation.HeadlessDisabled;
@@ -32,6 +34,7 @@ public class NHInputListener{
 	protected void updateActiveAbility(){
 		updateDroneKey();
 		updateStandDownKey();
+		updateSelfDestructKey();
 
 		if(currentUnit instanceof EnergyUnit){
 			EnergyUnit u = (EnergyUnit)currentUnit;
@@ -66,5 +69,14 @@ public class NHInputListener{
 		if(Vars.net.client()) Vars.net.send(new DroneStandDownPacket(on), true);
 		else bay.setStandDown(on);
 		Vars.ui.showInfoToast(Core.bundle.get(on ? "ui.nh-stand-down-on" : "ui.nh-stand-down-off"), 2f);
+	}
+
+	/** The pilot's Self destruct key: a unit flown by the player that can blow itself up does so. */
+	protected void updateSelfDestructKey(){
+		if(currentUnit == null || !Vars.state.isGame() || Core.scene.hasKeyboard() || !Core.input.keyTap(NHKeyBinding.selfDestruct)) return;
+		SelfDestructAbility a = SelfDestructAbility.of(currentUnit);
+		if(a == null) return;
+		if(Vars.net.client()) Vars.net.send(new SelfDestructPacket(), true);
+		else a.detonate(currentUnit);
 	}
 }
