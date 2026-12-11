@@ -9,10 +9,7 @@ import arc.util.io.Reads;
 import arc.util.io.Writes;
 import mindustry.gen.Building;
 import mindustry.graphics.Layer;
-import mindustry.Vars;
 import mindustry.ui.Bar;
-import mindustry.ui.Fonts;
-import newhorizon.util.graphic.DrawFunc;
 import mindustry.world.blocks.defense.Wall;
 
 /**
@@ -23,8 +20,6 @@ import mindustry.world.blocks.defense.Wall;
 public class AdaptedWall extends Wall{
 	/** Maximum health gained per point of damage taken. */
 	public float growth = 0.5f;
-	/** Whether the current and maximum health are written on the wall when the view is close. */
-	public boolean showHealthText = true;
 	public Color adaptColor = Color.valueOf("9cf0a8");
 
 	public AdaptedWall(String name){
@@ -47,13 +42,6 @@ public class AdaptedWall extends Wall{
 			//The share of its maximum health that it has grown.
 			() -> b.grown / (health + b.grown)
 		));
-	}
-
-	/** A number written short: 950, 12.4k, 1.3m. */
-	public static String shortNumber(float v){
-		if(v >= 1_000_000f) return arc.util.Strings.fixed(v / 1_000_000f, 1) + "m";
-		if(v >= 10_000f) return arc.util.Strings.fixed(v / 1000f, 1) + "k";
-		return String.valueOf((int)Math.ceil(v));
 	}
 
 	public class AdaptedWallBuild extends WallBuild{
@@ -93,10 +81,6 @@ public class AdaptedWall extends Wall{
 			Draw.color(adaptColor, 0.04f + 0.2f * f + flash * 0.4f);
 			Fill.rect(x, y, size * 8f - 6f, size * 8f - 6f);
 			Draw.reset();
-			//Its health, written on it, once the view is close enough to read.
-			if(showHealthText && Vars.renderer.getScale() > 2.5f){
-				DrawFunc.overlayText(Fonts.outline, shortNumber(health) + "/" + shortNumber(maxHealth), x, y, 0f, 0f, 0.18f, health < maxHealth * 0.35f ? Color.scarlet : Color.white, false, true);
-			}
 		}
 
 		@Override
