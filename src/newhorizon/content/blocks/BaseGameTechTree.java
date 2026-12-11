@@ -84,6 +84,7 @@ public class BaseGameTechTree{
 		if(FortressBlocks.mirrorWall == null) return;
 		child(find(Blocks.plastaniumWall), FortressBlocks.mirrorWall);
 		child(find(Blocks.thoriumWall), FortressBlocks.aegisWall);
+		child(find(UnitTypes.flare), newhorizon.content.OrbUnits.aegisOrb);
 		child(find(Blocks.thoriumWall), FortressBlocks.capacitorWall);
 		child(find(Blocks.titaniumWallLarge), FortressBlocks.adaptedWall);
 		child(find(Blocks.surgeWall), FortressBlocks.dynamoWall);
