@@ -34,7 +34,7 @@ public class OrbUnits{
 			drag = 0.05f;
 			rotateSpeed = 20f;
 			faceTarget = false;
-			hitSize = 8f;
+			hitSize = 7f;
 			//No weapon: its reach is the field's.
 			range = 88f;
 			maxRange = 88f;
