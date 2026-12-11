@@ -1,6 +1,7 @@
 package newhorizon.content;
 
 import arc.graphics.Color;
+import mindustry.ai.types.DefenderAI;
 import mindustry.content.Blocks;
 import mindustry.content.Fx;
 import mindustry.content.Items;
@@ -9,7 +10,6 @@ import mindustry.gen.UnitEntity;
 import mindustry.type.UnitType;
 import mindustry.world.blocks.units.UnitFactory;
 import newhorizon.expand.units.ablility.SplitAbility;
-import newhorizon.expand.units.ai.OrbAI;
 
 import static mindustry.type.ItemStack.with;
 
@@ -24,7 +24,8 @@ public class OrbUnits{
 	public static void load(){
 		aegisOrb = new UnitType("aegis-orb"){{
 			constructor = UnitEntity::create;
-			aiController = OrbAI::new;
+			//The Oct's AI: it escorts the nearest friendly unit (else the core), and its field does the work around that unit.
+			aiController = DefenderAI::new;
 			flying = true;
 			lowAltitude = true;
 			health = 240f;
