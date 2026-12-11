@@ -2,17 +2,25 @@ package newhorizon.expand.units.ablility;
 
 import arc.Core;
 import arc.graphics.Color;
+import arc.math.Interp;
 import arc.math.Mathf;
 import arc.math.geom.Vec2;
 import arc.scene.ui.layout.Table;
 import arc.util.Time;
 import mindustry.Vars;
 import mindustry.ai.types.CommandAI;
-import mindustry.content.Fx;
+import arc.graphics.g2d.Draw;
+import arc.graphics.g2d.Fill;
+import arc.graphics.g2d.Lines;
+import arc.math.Angles;
+import mindustry.entities.Effect;
 import mindustry.entities.Units;
 import mindustry.entities.abilities.Ability;
 import mindustry.gen.Call;
+import mindustry.gen.Sounds;
 import mindustry.gen.Unit;
+import mindustry.graphics.Drawf;
+import mindustry.graphics.Layer;
 
 /**
  * A unit that divides: when it has been at full health for {@link #delay} ticks it makes a copy of itself, and the two of them are at half of the
@@ -27,6 +35,39 @@ public class SplitAbility extends Ability{
 	public Color color = Color.valueOf("7fe0ff");
 
 	protected float timer;
+
+	/**
+	 * The flash of a division: a bright burst that shrinks away, a ring that spreads, and a pair of sparks that fly off in the direction the two
+	 * pull apart (the effect's rotation). Its colour is the effect's colour.
+	 */
+	public static final Effect splitFlash = new Effect(26f, 120f, e -> {
+		Draw.z(Layer.flyingUnit + 1f);
+		float fout = e.fout();
+		//Burst: a soft glow behind a hard white core.
+		Draw.color(e.color, 0.55f * fout);
+		Fill.circle(e.x, e.y, 3f + 9f * e.fin(Interp.pow2Out) );
+		Draw.color(Color.white, fout);
+		Fill.circle(e.x, e.y, 5f * fout);
+		//Ring.
+		Draw.color(e.color, fout);
+		Lines.stroke(1.6f * fout + 0.3f);
+		Lines.circle(e.x, e.y, 4f + 20f * e.fin(Interp.pow3Out));
+		//Cross flare, like a camera flash.
+		Lines.stroke(1.2f * fout);
+		for(int i = 0; i < 4; i++){
+			float a = 45f + i * 90f;
+			Lines.lineAngle(e.x, e.y, a, 3f + 12f * e.fin(Interp.pow2Out), -4f * e.fin());
+		}
+		//Sparks along the line the two halves separate on.
+		Draw.color(Color.white, e.color, e.fin());
+		Lines.stroke(1.4f * fout + 0.2f);
+		for(int s = -1; s <= 1; s += 2){
+			float d = e.fin(Interp.pow2Out) * 18f;
+			Lines.lineAngle(e.x + Angles.trnsx(e.rotation, d * s), e.y + Angles.trnsy(e.rotation, d * s), e.rotation + (s < 0 ? 180f : 0f), 5f * fout);
+		}
+		Drawf.light(e.x, e.y, 40f * fout + 8f, e.color, 0.6f * fout);
+		Draw.reset();
+	});
 
 	@Override
 	public void update(Unit unit){
@@ -63,7 +104,8 @@ public class SplitAbility extends Ability{
 			if(from.targetPos != null) to.commandPosition(new Vec2(from.targetPos));
 			if(from.attackTarget != null) to.commandTarget(from.attackTarget);
 		}
-		Call.effect(Fx.hitLaserBlast, unit.x, unit.y, 0f, color);
+		Call.effect(splitFlash, unit.x, unit.y, Mathf.angle(copy.x - unit.x, copy.y - unit.y), color);
+		if(!Vars.headless && Sounds.shootArc != null) Sounds.shootArc.at(unit.x, unit.y, 1.6f, 0.5f);
 		return copy;
 	}
 
