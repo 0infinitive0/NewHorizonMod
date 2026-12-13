@@ -59,9 +59,18 @@ public class MirrorWall extends Wall{
 				: c instanceof mindustry.entities.bullet.ContinuousFlameBulletType ? ((mindustry.entities.bullet.ContinuousFlameBulletType)c).colors : null;
 			float w = c instanceof mindustry.entities.bullet.ContinuousLaserBulletType ? ((mindustry.entities.bullet.ContinuousLaserBulletType)c).width
 				: c instanceof mindustry.entities.bullet.ContinuousFlameBulletType ? ((mindustry.entities.bullet.ContinuousFlameBulletType)c).width : 14f;
-			copy = new LaserBulletType(0f);
+			MirrorBeamBulletType mb = new MirrorBeamBulletType(0f);
+			if(c instanceof mindustry.entities.bullet.ContinuousLaserBulletType){
+				mindustry.entities.bullet.ContinuousLaserBulletType cl = (mindustry.entities.bullet.ContinuousLaserBulletType)c;
+				mb.strokeFrom = cl.strokeFrom;
+				mb.strokeTo = cl.strokeTo;
+				mb.oscScl = cl.oscScl;
+				mb.oscMag = cl.oscMag;
+			}
+			copy = mb;
 			copy.length = c.length > 0f ? c.length : beam.length;
-			copy.width = Math.max(6f, w);
+			//As wide as the beam that came in, not wider and not thinner.
+			copy.width = w;
 			copy.lifetime = beam.lifetime;
 			copy.hitColor = c.hitColor;
 			copy.hitEffect = c.hitEffect == null || c.hitEffect == mindustry.content.Fx.none ? beam.hitEffect : c.hitEffect;
