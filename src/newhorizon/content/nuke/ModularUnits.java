@@ -321,12 +321,14 @@ public class ModularUnits{
 			w.inaccuracy = 3f;
 			w.recoil = 2f;
 		}));
-		sword = armPart("sword", blade, left -> arm("chimera-sword", left, 20f, Sounds.shootScathe, 33.75f, new ConeBulletType(){{
-			radius = 92f;
-			cone = 130f;
-			damage = 520f;
+		sword = armPart("sword", blade, left -> arm("chimera-sword", left, 20f, Sounds.shootScathe, 33.75f, new newhorizon.expand.bullets.LaserSwordBulletType(520f){{
+			length = 100f;
+			arc = 140f;
+			width = 7f;
+			lifetime = 12f;
 			buildingDamageMultiplier = 0.6f;
-			color = blade;
+			colors = new Color[]{blade.cpy().a(0.5f), blade, Color.white};
+			hitColor = blade;
 		}}, w -> {
 			w.recoil = 0f;
 			w.rotateSpeed = 22f;

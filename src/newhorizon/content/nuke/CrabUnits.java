@@ -4,7 +4,7 @@ import arc.graphics.Color;
 import mindustry.content.Fx;
 import mindustry.entities.abilities.ForceFieldAbility;
 import mindustry.entities.abilities.ShieldRegenFieldAbility;
-import mindustry.entities.bullet.ShrapnelBulletType;
+import newhorizon.expand.bullets.LaserSwordBulletType;
 import mindustry.gen.LegsUnit;
 import mindustry.gen.Sounds;
 import mindustry.graphics.Layer;
@@ -97,7 +97,7 @@ public class CrabUnits{
 				color = hot;
 			}});
 
-			//Two claws that keep snapping at whatever of the enemy's is in reach: a short, wide slash that goes through everything in it.
+			//Two claws that keep swinging a sword of light at whatever of the enemy's is in reach: a wide sweep that cuts everything it passes through.
 			weapons.add(new Weapon(NewHorizon.name("king-crab-claw")){{
 				//The claw turns about its shoulder, which is where its sprite is centred and where the shell has a socket for it; the arm lies under the
 				//edge of the shell and the jaws are out in front.
@@ -110,28 +110,22 @@ public class CrabUnits{
 				rotateSpeed = 14f;
 				rotationLimit = 45f;
 				baseRotation = 0f;
-				reload = 8f;
+				reload = 12f;
 				shootCone = 360f;
 				recoil = 4f;
 				recoilTime = 10f;
 				shootY = 36f;
 				ejectEffect = Fx.none;
 				shootSound = Sounds.shootScathe;
-				bullet = new ShrapnelBulletType(){{
-					length = 96f;
-					width = 28f;
-					damage = 700f;
+				//A sword of light: the claw swings it across, and everything in the sweep is cut once.
+				bullet = new LaserSwordBulletType(1000f){{
+					length = 120f;
+					arc = 150f;
+					width = 9f;
+					lifetime = 10f;
 					buildingDamageMultiplier = 1.5f;
-					lifetime = 16f;
-					serrations = 7;
-					serrationLenScl = 6f;
-					serrationWidth = 6f;
-					fromColor = Color.white;
-					toColor = crimson;
+					colors = new Color[]{crimson.cpy().a(0.55f), crimson, Color.white};
 					hitColor = hot;
-					collidesAir = true;
-					collidesGround = true;
-					shootEffect = smokeEffect = Fx.none;
 				}};
 			}});
 		}};
