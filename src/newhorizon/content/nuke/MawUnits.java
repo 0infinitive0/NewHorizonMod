@@ -134,7 +134,7 @@ public class MawUnits{
 			faceTarget = false;
 			knockbackMultiplier = 0f;
 			trailLength = 46;
-			waveTrailX = 24f;
+			waveTrailX = 20f;
 			waveTrailY = -74f;
 			trailScl = 3.4f;
 			engineSize = 0f;
@@ -172,22 +172,24 @@ public class MawUnits{
 				bullet = icbm;
 			}});
 			//Long range: heavy artillery, and missile volleys of twelve.
-			weapons.add(new Weapon(NewHorizon.name("maw-artillery")){{
-				x = 17f;
-				y = 12f;
-				mirror = true;
-				alternate = true;
-				rotate = true;
-				rotateSpeed = 3f;
-				reload = 140f;
-				recoil = 8f;
-				shootY = 16f;
-				shootCone = 12f;
-				inaccuracy = 1.5f;
-				shootSound = Sounds.shootArtillery;
-				bullet = shell;
-			}});
-			weapons.add(new Weapon(NewHorizon.name("maw-missile")){{
+			float[] shellY = {22f, -12f};
+				for(float sy : shellY){
+					weapons.add(new Weapon(NewHorizon.name("maw-artillery")){{
+						x = 0f;
+						y = sy;
+						mirror = false;
+						rotate = true;
+						rotateSpeed = 3f;
+						reload = 140f;
+						recoil = 8f;
+						shootY = 16f;
+						shootCone = 12f;
+						inaccuracy = 1.5f;
+						shootSound = Sounds.shootArtillery;
+						bullet = shell;
+					}});
+				}
+				weapons.add(new Weapon(NewHorizon.name("maw-missile")){{
 				x = 24f;
 				y = -34f;
 				mirror = true;
@@ -233,7 +235,7 @@ public class MawUnits{
 				shootSound = Sounds.shootScatter;
 				bullet = flak;
 			}});
-			float[][] guns = {{26f, 60f}, {33f, -52f}, {29f, -76f}};
+			float[][] guns = {{17f, 44f}, {24f, -8f}, {19f, -84f}};
 			for(float[] g : guns){
 				weapons.add(new Weapon(NewHorizon.name("maw-gun")){{
 					x = g[0];
@@ -252,7 +254,7 @@ public class MawUnits{
 				}});
 			}
 			//Point defence: it shoots down what is thrown at it.
-			float[][] pds = {{17f, 70f}, {24f, -62f}};
+			float[][] pds = {{20f, 30f}, {10f, -92f}};
 			for(float[] p : pds){
 				weapons.add(new PointDefenseWeapon(NewHorizon.name("maw-pd")){{
 					x = p[0];
