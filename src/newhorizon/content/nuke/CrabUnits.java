@@ -11,6 +11,7 @@ import mindustry.graphics.Layer;
 import mindustry.type.Weapon;
 import newhorizon.NewHorizon;
 import newhorizon.expand.units.crab.AreaHealAbility;
+import newhorizon.expand.units.modular.SwordWeapon;
 import newhorizon.expand.units.crab.NuclearDeathAbility;
 import newhorizon.expand.units.crab.OnePerTeamAbility;
 import newhorizon.expand.units.crab.ReflectAbility;
@@ -98,7 +99,7 @@ public class CrabUnits{
 			}});
 
 			//Two claws that each carry a laser sword: a continuous beam that is always on, with no cooldown, and cuts everything along it.
-			weapons.add(new Weapon(NewHorizon.name("king-crab-claw")){{
+			weapons.add(new SwordWeapon(NewHorizon.name("king-crab-claw")){{
 				//The claw turns about its shoulder, which is where its sprite is centred and where the shell has a socket for it; the arm lies under the
 				//edge of the shell and the jaws are out in front.
 				x = 24f;
@@ -108,7 +109,8 @@ public class CrabUnits{
 				alternate = false;
 				rotate = true;
 				rotateSpeed = 14f;
-				rotationLimit = 45f;
+				//Each claw turns to the nearest enemy in reach of its blade, over more than the half circle in front of it.
+				rotationLimit = 200f;
 				baseRotation = 0f;
 				reload = 1f;
 				shootCone = 360f;

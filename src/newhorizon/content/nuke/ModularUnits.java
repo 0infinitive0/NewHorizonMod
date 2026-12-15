@@ -41,6 +41,7 @@ import newhorizon.expand.units.modular.LaserBlockAbility;
 import newhorizon.expand.units.modular.ModularAbility;
 import newhorizon.expand.units.modular.PointDefenseAbility;
 import newhorizon.expand.units.modular.TeleportAI;
+import newhorizon.expand.units.modular.SwordWeapon;
 import newhorizon.expand.units.modular.TractorWeapon;
 import newhorizon.expand.units.modular.TeleportAbility;
 import newhorizon.expand.units.unitType.ModularUnitType;
@@ -322,7 +323,7 @@ public class ModularUnits{
 			w.recoil = 2f;
 		}));
 		//A laser sword: a continuous laser that is always on, with no cooldown, along the way the arm points.
-		sword = armPart("sword", blade, left -> arm("chimera-sword", left, 1f, Sounds.none, 33.75f, new ContinuousLaserBulletType(130f){{
+		sword = armPart("sword", blade, left -> arm(new SwordWeapon(NewHorizon.name("chimera-sword")), left, 1f, Sounds.none, 33.75f, new ContinuousLaserBulletType(130f){{
 			length = 100f;
 			width = 7f;
 			damageInterval = 5f;
@@ -342,9 +343,6 @@ public class ModularUnits{
 			w.recoil = 0f;
 			w.rotateSpeed = 22f;
 			w.shootCone = 360f;
-			w.continuous = true;
-			w.alwaysContinuous = true;
-			w.alwaysShooting = true;
 		}));
 
 		//---------------------------------------------------------------- the later cores (ids 18 to 26, after the arms)
