@@ -19,7 +19,7 @@ import mindustry.type.Weapon;
 import mindustry.world.blocks.units.UnitFactory;
 import newhorizon.expand.units.spore.BlightInfection;
 import newhorizon.expand.units.spore.MoteAI;
-import newhorizon.expand.units.spore.SpawnZone;
+import newhorizon.expand.units.spore.DangerZones;
 import newhorizon.expand.units.unitType.NHUnitType;
 
 import static mindustry.type.ItemStack.with;
@@ -94,11 +94,11 @@ public class SporeContent{
 		moteHunt.switchToMove = false;
 
 		sporeMote = new NHUnitType("spore-mote"){
-			//Whatever steers it (the hunt, a move order, a swarm bursting out of a host), it stays out of the enemy's spawn zone.
+			//Whatever steers it (the hunt, a move order, a swarm bursting out of a host), it stays out of the enemy's spawn zone and the reach of its turrets.
 			@Override
 			public void update(Unit unit){
 				super.update(unit);
-				SpawnZone.keepOut(unit);
+				DangerZones.keepOut(unit);
 			}
 			{
 			constructor = UnitEntity::create;
