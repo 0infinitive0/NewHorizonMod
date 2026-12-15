@@ -33,6 +33,11 @@ public class SporelingAI extends AIController{
 	/** Enemy unit the player pointed it at, if any. */
 	private Unit ordered;
 
+	/** True while it has an enemy unit it is going for. */
+	public boolean hasPrey(){
+		return prey != null;
+	}
+
 	@Override
 	public void updateMovement(){
 		searchTimer -= Time.delta;

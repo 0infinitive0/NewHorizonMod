@@ -94,7 +94,7 @@ public class SporeContent{
 		moteHunt.switchToMove = false;
 
 		sporeMote = new NHUnitType("spore-mote"){
-			//Whatever steers it (the hunt, a move order, a swarm bursting out of a host), it stays out of the enemy's spawn zone and the reach of its turrets.
+			//Whatever steers it (the hunt, a move order, a swarm bursting out of a host), it stays out of the enemy's spawn zone, and out of the reach of its turrets unless it has an enemy unit to hunt.
 			@Override
 			public void update(Unit unit){
 				super.update(unit);

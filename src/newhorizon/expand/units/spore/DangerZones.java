@@ -6,19 +6,22 @@ import arc.struct.Seq;
 import arc.util.Time;
 import arc.util.Tmp;
 import mindustry.Vars;
+import mindustry.ai.types.CommandAI;
+import mindustry.entities.units.AIController;
 import mindustry.game.Team;
 import mindustry.gen.Building;
 import mindustry.gen.Unit;
 import mindustry.world.Tile;
 import mindustry.world.blocks.defense.turrets.Turret;
 import mindustry.world.meta.BlockFlag;
+import newhorizon.expand.units.ai.SporelingAI;
 
 import static mindustry.Vars.tilesize;
 
 /**
  * Places a flying unit keeps out of, as discs on the map: the enemy's spawn zones (the drop zone round each ground spawn of the wave team, which
  * kills whatever of ours is in it when a wave lands) and the reach of the enemy's turrets that can shoot into the air and have something to shoot
- * with. Units that keep out stay a little clear of the rim and slide round it instead of through it.
+ * with (not while the unit has an enemy unit in reach to hunt). Units that keep out stay a little clear of the rim and slide round it instead of through it.
  */
 public class DangerZones{
 	/** How far outside a rim they stay. */
@@ -35,8 +38,11 @@ public class DangerZones{
 		void get(float x, float y, float rim);
 	}
 
-	/** Runs {@code cons} for every disc that holds the point (the rim grown by {@code extra}) for a unit of {@code team}. */
-	public static void each(Team team, float x, float y, float extra, ZoneCons cons){
+	/**
+	 * Runs {@code cons} for every disc that holds the point (the rim grown by {@code extra}) for a unit of {@code team}. The turrets' reach is only
+	 * included with {@code turrets}: a unit with an enemy unit to go for takes that risk.
+	 */
+	public static void each(Team team, float x, float y, float extra, boolean turrets, ZoneCons cons){
 		if(Vars.state == null || Vars.indexer == null) return;
 
 		//Spawn zones: only when there are waves, and not the wave team's own.
@@ -50,9 +56,10 @@ public class DangerZones{
 		}
 
 		//Turrets that hit air and are loaded.
+		if(!turrets) return;
 		refreshTurrets(team);
-		for(int i = 0; i < turrets.size; i++){
-			Building b = turrets.get(i);
+		for(int i = 0; i < DangerZones.turrets.size; i++){
+			Building b = DangerZones.turrets.get(i);
 			if(!b.isValid()) continue;
 			float rim = ((Turret.TurretBuild)b).range() + margin;
 			if(Mathf.within(x, y, b.x, b.y, rim + extra)) cons.get(b.x, b.y, rim);
@@ -69,11 +76,30 @@ public class DangerZones{
 		}
 	}
 
-	/** True if the point is in a place a unit of {@code team} keeps out of. */
-	public static boolean inside(Team team, Position p){
+	/** True if the point is in an enemy spawn zone, which a unit of {@code team} never goes into, whatever it is after. */
+	public static boolean inSpawnZone(Team team, Position p){
 		boolean[] in = {false};
-		each(team, p.getX(), p.getY(), 0f, (x, y, r) -> in[0] = true);
+		each(team, p.getX(), p.getY(), 0f, false, (x, y, r) -> in[0] = true);
 		return in[0];
+	}
+
+	private static java.lang.reflect.Field innerAI;
+
+	/** True if the unit's brain is a hunter (the Mote's, which a Command AI hands the unit to under the Hunt command) and has an enemy unit to go for. */
+	public static boolean hasPrey(Unit unit){
+		Object c = unit.controller();
+		if(c instanceof CommandAI){
+			try{
+				if(innerAI == null){
+					innerAI = CommandAI.class.getDeclaredField("commandController");
+					innerAI.setAccessible(true);
+				}
+				c = (AIController)innerAI.get(c);
+			}catch(Exception e){
+				return false;
+			}
+		}
+		return c instanceof SporelingAI ai && ai.hasPrey();
 	}
 
 	/**
@@ -82,7 +108,9 @@ public class DangerZones{
 	 */
 	public static void keepOut(Unit unit){
 		if(unit.isPlayer() || unit.dead) return;
-		each(unit.team, unit.x, unit.y, 0f, (cx, cy, rim) -> {
+		//With an enemy unit to hunt, the turrets' reach is no reason to turn back (the spawn zones still are).
+		boolean hunting = hasPrey(unit);
+		each(unit.team, unit.x, unit.y, 0f, !hunting, (cx, cy, rim) -> {
 			Tmp.v1.set(unit.x - cx, unit.y - cy);
 			float dst = Tmp.v1.len();
 			//Dead centre: any way out will do.
