@@ -94,7 +94,7 @@ public abstract class Warhead{
 	public static void load(){
 		all.clear();
 
-		explosive = new Warhead("explosive", Color.valueOf("ffb347"), 230f, 2800f){
+		explosive = new Warhead("explosive", Color.valueOf("ffb347"), 280f, 5000f){
 			@Override
 			public void special(float x, float y, Team team, Unit nuke){
 				//Pure force: the second, smaller blast is the shockwave that follows the first.
