@@ -19,6 +19,7 @@ public class NukeContent{
 		SerpentUnits.load();
 		CrabUnits.load();
 		GravityUnits.load();
+		MawUnits.load();
 		newhorizon.expand.units.gravity.GravityFieldAbility.hook();
 		ModularUnits.load();
 		NukeBlocks.load();

@@ -17,6 +17,7 @@ import newhorizon.expand.units.unitEntity.PesterEntity;
 import newhorizon.expand.units.unitEntity.ProbeEntity;
 import newhorizon.expand.weather.MatterStorm;
 import newhorizon.expand.zmodular.ChimeraEntity;
+import newhorizon.expand.zmodular.MawEntity;
 
 public class EntityRegister {
 
@@ -39,6 +40,7 @@ public class EntityRegister {
 		put(NucleoidEntity.class, NucleoidEntity::new);
 		put(ProbeEntity.class, ProbeEntity::new);
 		put(ChimeraEntity.class, ChimeraEntity::new);
+		put(MawEntity.class, MawEntity::new);
 
 		put(AutoEventTrigger.class, AutoEventTrigger::new);
 		put(WorldEvent.class, WorldEvent::new);

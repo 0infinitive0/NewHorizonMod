@@ -68,6 +68,8 @@ public class NukeTechTree{
 			child(dock, CrabUnits.kingCrab);
 			TechNode gravityDock = child(factory, OmniBlocks.gravityDock);
 			child(gravityDock, GravityUnits.gravityBase);
+			TechNode abyssalDock = child(factory, OmniBlocks.abyssalDock);
+			child(abyssalDock, MawUnits.abyssalMaw);
 			TechNode foundry = child(factory, OmniBlocks.modularFoundry);
 			TechNode frame = child(foundry, ModularUnits.frame);
 			child(foundry, OmniBlocks.refitBay);

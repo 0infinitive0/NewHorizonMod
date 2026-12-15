@@ -23,7 +23,7 @@ import static mindustry.type.ItemStack.with;
  * of items every planet has, but the shield and the wall also need omni-matter to build.
  */
 public class OmniBlocks{
-	public static Block omniFactory, omniExtractor, omniShield, omniWall, omniStabilizer, antiMatterCannon, crabDock, gravityDock, modularFoundry, refitBay;
+	public static Block omniFactory, omniExtractor, omniShield, omniWall, omniStabilizer, antiMatterCannon, crabDock, gravityDock, abyssalDock, modularFoundry, refitBay;
 	/** Makes the head of the Serpent and its body sections. */
 	public static Block serpentNest;
 
@@ -99,6 +99,16 @@ public class OmniBlocks{
 			health = 9000;
 			consumePower(30f);
 			plans.add(new UnitFactory.UnitPlan(GravityUnits.gravityBase, 60f * 270f, with(Items.silicon, 2800, Items.thorium, 2200, Items.surgeAlloy, 1300, Items.plastanium, 1000, Items.phaseFabric, 1000, NukeItems.omniMatter, 900)));
+		}};
+
+		//Builds the Abyssal Maw, one to a team: slow and very expensive. It stands on the water, as the Maw is a ship.
+		abyssalDock = new newhorizon.expand.block.nuke.CrabDock("abyssal-dock"){{
+			requirements(Category.units, with(Items.silicon, 1600, Items.thorium, 1400, Items.surgeAlloy, 800, Items.plastanium, 700, Items.phaseFabric, 600, NukeItems.omniMatter, 350));
+			size = 7;
+			health = 9000;
+			floating = true;
+			consumePower(30f);
+			plans.add(new UnitFactory.UnitPlan(MawUnits.abyssalMaw, 60f * 300f, with(Items.silicon, 3200, Items.thorium, 2800, Items.surgeAlloy, 1600, Items.plastanium, 1400, Items.phaseFabric, 900, NukeItems.omniMatter, 850)));
 		}};
 
 		//Builds the Chimera frame and the pods that fit into it.
