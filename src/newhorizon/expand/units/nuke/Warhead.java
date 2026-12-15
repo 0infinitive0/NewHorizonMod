@@ -196,7 +196,7 @@ public abstract class Warhead{
 		};
 
 		//Pulls everything in for a few seconds, and only then explodes.
-		gravity = new Warhead("gravity", Color.valueOf("9b7bff"), 190f, 1900f){
+		gravity = new Warhead("gravity", Color.valueOf("9b7bff"), 200f, 1900f){
 			@Override
 			public void visual(float x, float y){
 				NukeFx.pullRing.at(x, y, radius * 1.3f, color);

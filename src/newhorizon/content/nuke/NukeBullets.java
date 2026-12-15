@@ -61,8 +61,8 @@ public class NukeBullets{
 		gravityZone = new ForceZoneBulletType(){{
 			radius = 250f;
 			lifetime = 60f * 3f;
-			edge = 0.12f;
-			center = 0.6f;
+			edge = 0.3f;
+			center = 1.5f;
 			color = Warhead.gravity.color;
 			onEnd = b -> Warhead.gravity.finish(b.x, b.y);
 		}};
