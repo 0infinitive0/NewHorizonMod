@@ -11,7 +11,7 @@ import newhorizon.content.spore.SporeContent;
 import newhorizon.expand.units.spore.BlightInfection;
 
 /**
- * A local fog of spores. For {@link #duration} ticks every {@link #interval} ticks each enemy unit in the circle that can carry Blight gets it
+ * A local fog of spores. For {@link #duration} ticks every {@link #interval} ticks (every second) each enemy unit in the circle that can carry Blight gets it
  * (and one more stack of it, see {@link BlightInfection}); Blight hurts over time, slows a little, and an infected unit that dies bursts into Spore
  * Motes. It does not hurt buildings. The team that cast it and the neutral team are spared.
  */
@@ -19,7 +19,7 @@ public class PlagueFogBulletType extends BulletType implements newhorizon.expand
 	public float radius = 170f;
 	public float duration = 60f * 25f;
 	/** Ticks between two rounds; each round adds one stack. */
-	public float interval = 60f * 3f;
+	public float interval = 60f;
 	public WeatherLook look;
 
 	@Override

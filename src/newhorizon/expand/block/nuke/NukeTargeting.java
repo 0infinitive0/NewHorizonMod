@@ -43,6 +43,8 @@ public class NukeTargeting{
 	private static final float dragThreshold = 12f;
 	/** How fast a heading turns while a rotate key or button is held, in degrees per tick. */
 	private static final float turnSpeed = 1.8f;
+	/** How far one notch of the scroll wheel turns a heading, in degrees. */
+	private static final float scrollStep = 15f;
 
 	/** What is shown at the cursor while a spot is picked for a storm, and the heading the player is turning. */
 	private static Preview preview;
@@ -138,6 +140,7 @@ public class NukeTargeting{
 
 	private static void hideHud(){
 		if(hud != null){
+			if(Core.scene.getScrollFocus() == hud) Core.scene.setScrollFocus(null);
 			hud.remove();
 			hud = null;
 		}
@@ -174,6 +177,11 @@ public class NukeTargeting{
 				//The arrow keys turn the heading; the left one counter-clockwise, as on the map.
 				if(Core.input.keyDown(KeyCode.left)) preview.turn(turnSpeed * Time.delta);
 				if(Core.input.keyDown(KeyCode.right)) preview.turn(-turnSpeed * Time.delta);
+				//The scroll wheel turns it too, a notch at a time (up is counter-clockwise). Holding the scroll focus on the pick bar keeps the
+				//same wheel from also zooming the camera.
+				if(hud != null && Core.scene.getScrollFocus() != hud) Core.scene.setScrollFocus(hud);
+				float wheel = Core.input.axis(KeyCode.scroll);
+				if(wheel != 0f) preview.turn(wheel * scrollStep);
 			}
 			float speed = (Core.input.keyDown(Binding.boost) ? 14f : 7f) * Time.delta;
 			float dx = Core.input.axis(Binding.moveX), dy = Core.input.axis(Binding.moveY);
