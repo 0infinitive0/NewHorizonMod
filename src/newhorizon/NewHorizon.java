@@ -463,6 +463,7 @@ public class NewHorizon extends Mod{
 			newhorizon.content.blocks.NavalDefenseBlocks.load();
 			newhorizon.content.blocks.FortressBlocks.load();
 			newhorizon.content.OrbUnits.load();
+			newhorizon.content.TestUnits.load();
 			newhorizon.content.blocks.WeatherBlocks.load();
 			newhorizon.content.WildlifeUnits.load();
 			newhorizon.expand.units.wildlife.Wildlife.load();
