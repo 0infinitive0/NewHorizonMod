@@ -321,18 +321,30 @@ public class ModularUnits{
 			w.inaccuracy = 3f;
 			w.recoil = 2f;
 		}));
-		sword = armPart("sword", blade, left -> arm("chimera-sword", left, 20f, Sounds.shootScathe, 33.75f, new newhorizon.expand.bullets.LaserSwordBulletType(520f){{
+		//A laser sword: a continuous laser that is always on, with no cooldown, along the way the arm points.
+		sword = armPart("sword", blade, left -> arm("chimera-sword", left, 1f, Sounds.none, 33.75f, new ContinuousLaserBulletType(130f){{
 			length = 100f;
-			arc = 140f;
 			width = 7f;
-			lifetime = 12f;
+			damageInterval = 5f;
 			buildingDamageMultiplier = 0.6f;
-			colors = new Color[]{blade.cpy().a(0.5f), blade, Color.white};
+			colors = new Color[]{blade.cpy().a(0.4f), blade, Color.white};
 			hitColor = blade;
+			hitEffect = Fx.hitMeltHeal;
+			despawnEffect = Fx.none;
+			incendChance = -1f;
+			incendSpread = 0f;
+			incendAmount = 0;
+			largeHit = false;
+			shake = 0f;
+			collidesAir = true;
+			collidesGround = true;
 		}}, w -> {
 			w.recoil = 0f;
 			w.rotateSpeed = 22f;
 			w.shootCone = 360f;
+			w.continuous = true;
+			w.alwaysContinuous = true;
+			w.alwaysShooting = true;
 		}));
 
 		//---------------------------------------------------------------- the later cores (ids 18 to 26, after the arms)

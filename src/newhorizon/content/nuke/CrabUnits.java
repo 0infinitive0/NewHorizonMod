@@ -4,7 +4,7 @@ import arc.graphics.Color;
 import mindustry.content.Fx;
 import mindustry.entities.abilities.ForceFieldAbility;
 import mindustry.entities.abilities.ShieldRegenFieldAbility;
-import newhorizon.expand.bullets.LaserSwordBulletType;
+import mindustry.entities.bullet.ContinuousLaserBulletType;
 import mindustry.gen.LegsUnit;
 import mindustry.gen.Sounds;
 import mindustry.graphics.Layer;
@@ -97,7 +97,7 @@ public class CrabUnits{
 				color = hot;
 			}});
 
-			//Two claws that keep swinging a sword of light at whatever of the enemy's is in reach: a wide sweep that cuts everything it passes through.
+			//Two claws that each carry a laser sword: a continuous beam that is always on, with no cooldown, and cuts everything along it.
 			weapons.add(new Weapon(NewHorizon.name("king-crab-claw")){{
 				//The claw turns about its shoulder, which is where its sprite is centred and where the shell has a socket for it; the arm lies under the
 				//edge of the shell and the jaws are out in front.
@@ -110,22 +110,32 @@ public class CrabUnits{
 				rotateSpeed = 14f;
 				rotationLimit = 45f;
 				baseRotation = 0f;
-				reload = 12f;
+				reload = 1f;
 				shootCone = 360f;
-				recoil = 4f;
-				recoilTime = 10f;
+				recoil = 0f;
 				shootY = 36f;
 				ejectEffect = Fx.none;
-				shootSound = Sounds.shootScathe;
-				//A sword of light: the claw swings it across, and everything in the sweep is cut once.
-				bullet = new LaserSwordBulletType(1000f){{
+				//A sword of light: a continuous laser that is always on and has no cooldown, along the way the claw points.
+				continuous = true;
+				alwaysContinuous = true;
+				alwaysShooting = true;
+				shootSound = Sounds.none;
+				bullet = new ContinuousLaserBulletType(420f){{
 					length = 120f;
-					arc = 150f;
-					width = 9f;
-					lifetime = 10f;
+					width = 10f;
+					damageInterval = 5f;
 					buildingDamageMultiplier = 1.5f;
 					colors = new Color[]{crimson.cpy().a(0.55f), crimson, Color.white};
 					hitColor = hot;
+					hitEffect = Fx.hitMeltHeal;
+					despawnEffect = Fx.none;
+					incendChance = -1f;
+					incendSpread = 0f;
+					incendAmount = 0;
+					largeHit = false;
+					shake = 0f;
+					collidesAir = true;
+					collidesGround = true;
 				}};
 			}});
 		}};
