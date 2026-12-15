@@ -77,7 +77,8 @@ public abstract class Warhead{
 
 	/** The whole active blast, server side: damage to everything in reach, then the kind's own effect. {@code nuke} is the dead unit. */
 	public void detonate(float x, float y, Team team, Unit nuke){
-		if(damage > 0f) Damage.damage(Team.derelict, x, y, radius, damage, true, true, true);
+		//Walls stop the blast: what is behind one gets less (see NukeBlast.blast).
+		if(damage > 0f) NukeBlast.blast(x, y, radius, damage);
 		special(x, y, team, nuke);
 	}
 
@@ -97,7 +98,7 @@ public abstract class Warhead{
 			@Override
 			public void special(float x, float y, Team team, Unit nuke){
 				//Pure force: the second, smaller blast is the shockwave that follows the first.
-				Damage.damage(Team.derelict, x, y, radius * 0.45f, damage * 0.5f, true, true, true);
+				NukeBlast.blast(x, y, radius * 0.45f, damage * 0.5f);
 			}
 		};
 
@@ -312,7 +313,7 @@ public abstract class Warhead{
 					if(!u.dead()) u.kill();
 					float[] s = spec[i];
 					NukeFx.blast.at(s[0], s[1], s[2], color);
-					if(s[3] > 0f) Damage.damage(Team.derelict, s[0], s[1], s[2], s[3], true, true, true);
+					if(s[3] > 0f) NukeBlast.blast(s[0], s[1], s[2], s[3]);
 				}
 			}
 		};

@@ -1,7 +1,12 @@
 package newhorizon.expand.units.nuke;
 
 import arc.graphics.Color;
+import arc.math.Mathf;
 import arc.math.geom.Geometry;
+import arc.struct.IntSet;
+import arc.util.Tmp;
+import mindustry.core.World;
+import mindustry.gen.Building;
 import mindustry.Vars;
 import mindustry.content.Blocks;
 import mindustry.content.Fx;
@@ -53,7 +58,42 @@ public class NukeBlast{
 		}
 	}
 
-	/** A blast of the given size that ignores walls and hurts everything. Server side. */
+	/**
+	 * A blast that walls stop: it hurts everything in reach, whichever side, but what is behind a wall gets less. Buildings take it the way the base game's
+	 * explosions spread it, through the tiles, each solid building using up as much of the blast as it has health. A unit on the ground takes the blast
+	 * (full at the centre, about 40% at the edge) minus the health of every solid building on the straight line between it and the blast; a unit in
+	 * the air is over the walls and takes all of it. Server side.
+	 */
+	public static void blast(float x, float y, float radius, float damage){
+		if(Vars.net.client() || damage <= 0f) return;
+		Damage.tileDamage(Team.derelict, World.toTile(x), World.toTile(y), radius / tilesize, damage);
+		Units.nearby(x - radius - 64f, y - radius - 64f, (radius + 64f) * 2f, (radius + 64f) * 2f, u -> {
+			if(u.dead() || !u.isAdded() || u.team == Team.derelict || !u.hittable() || !u.within(x, y, radius + u.hitSize / 2f)) return;
+			float dst = Math.max(0f, u.dst(x, y));
+			float amount = damage * Mathf.lerp(Math.max(0f, 1f - dst / radius), 1f, 0.4f);
+			if(u.isGrounded()) amount = Math.max(0f, amount - absorbed(x, y, u.x, u.y));
+			if(amount > 0f) u.damage(amount);
+			//The same shove the base game's explosions give.
+			Tmp.v3.set(u.x - x, u.y - y).setLength(Math.max(0f, 1f - dst / radius) * 2f / u.mass());
+			u.vel.add(Tmp.v3);
+		});
+	}
+
+	private static final IntSet seen = new IntSet();
+
+	/** The health of every solid building on the line from one point to the other: what the blast has to get through. */
+	private static float absorbed(float x0, float y0, float x1, float y1){
+		seen.clear();
+		float[] sum = {0f};
+		Vars.world.raycastEach(World.toTile(x0), World.toTile(y0), World.toTile(x1), World.toTile(y1), (tx, ty) -> {
+			Building b = Vars.world.build(tx, ty);
+			if(b != null && b.block.solid && b.health > 0f && seen.add(b.id)) sum[0] += b.health;
+			return false;
+		});
+		return sum[0];
+	}
+
+	/** A blast of the given size that hurts everything, with the damage stopped by walls the way {@link #blast} does it. Server side. */
 	public static void blastAt(float x, float y, float radius, float damage, Color color, boolean showEffects){
 		if(showEffects){
 			NukeFx.blast.at(x, y, radius, color);
@@ -62,7 +102,7 @@ public class NukeBlast{
 			Fx.dynamicExplosion.at(x, y, radius / 24f);
 		}
 		if(Vars.net.client()) return;
-		Damage.damage(Team.derelict, x, y, radius, damage, true, true, true);
+		blast(x, y, radius, damage);
 	}
 
 	/** Whether {@code block} can be put on the tile: it is free, the ground takes buildings, and nothing is standing where a solid one would go. */
