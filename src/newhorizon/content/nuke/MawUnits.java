@@ -9,6 +9,7 @@ import mindustry.entities.bullet.BulletType;
 import mindustry.entities.bullet.FlakBulletType;
 import mindustry.entities.bullet.MissileBulletType;
 import mindustry.entities.pattern.ShootSpread;
+import mindustry.gen.Bullet;
 import mindustry.gen.Sounds;
 import mindustry.type.Weapon;
 import mindustry.type.weapons.PointDefenseWeapon;
@@ -31,6 +32,8 @@ public class MawUnits{
 	public static NHUnitType abyssalMaw;
 
 	public static void load(){
+		//Force fields and unit shields take this share of a missile's or shell's whole blast.
+		float shieldShare = 0.7f;
 		Color deep = Color.valueOf("2a7fa8"), foam = Color.valueOf("8fe3ff"), glow = Color.valueOf("7fe0ff");
 
 		//Intercontinental: three heavy homing missiles, a long way. Slow, so they can be shot down or dodged,
@@ -41,7 +44,7 @@ public class MawUnits{
 			height = 40f;
 			splashDamage = 2600f;
 			splashDamageRadius = 90f;
-			shieldDamageMultiplier = (damage + splashDamage) / damage;
+			shieldDamageMultiplier = shieldShare * (damage + splashDamage) / damage;
 			buildingDamageMultiplier = 1.3f;
 			homingPower = 0.05f;
 			homingRange = 280f;
@@ -57,7 +60,14 @@ public class MawUnits{
 			smokeEffect = Fx.shootBigSmoke;
 		}};
 
-		BulletType shell = new ArtilleryBulletType(5.5f, 0f){{
+		//A shell has no impact damage, so the shield damage is read straight from the blast.
+		BulletType shell = new ArtilleryBulletType(5.5f, 0f){
+			@Override
+			public float shieldDamage(Bullet b){
+				return (b.damage + splashDamage * b.damageMultiplier()) * shieldDamageMultiplier;
+			}
+		{
+			shieldDamageMultiplier = shieldShare;
 			lifetime = 115f;
 			width = height = 22f;
 			splashDamage = 1800f;
@@ -72,7 +82,8 @@ public class MawUnits{
 			hitShake = despawnShake = 6f;
 			hitSound = despawnSound = Sounds.explosion;
 			shootEffect = Fx.shootBig;
-		}};
+		}
+		};
 
 		BulletType missile = new MissileBulletType(4.8f, 30f){{
 			lifetime = 125f;
@@ -80,6 +91,7 @@ public class MawUnits{
 			height = 16f;
 			splashDamage = 170f;
 			splashDamageRadius = 38f;
+			shieldDamageMultiplier = shieldShare * (damage + splashDamage) / damage;
 			homingPower = 0.08f;
 			homingRange = 200f;
 			weaveScale = 7f;
