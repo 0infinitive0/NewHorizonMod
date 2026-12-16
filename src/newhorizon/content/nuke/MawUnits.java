@@ -176,7 +176,7 @@ public class MawUnits{
 				mirror = false;
 				rotate = true;
 				rotateSpeed = 2.4f;
-				reload = 360f;
+				reload = 600f;
 				recoil = 5f;
 				shootY = 14f;
 				shootCone = 25f;
