@@ -33,13 +33,15 @@ public class MawUnits{
 	public static void load(){
 		Color deep = Color.valueOf("2a7fa8"), foam = Color.valueOf("8fe3ff"), glow = Color.valueOf("7fe0ff");
 
-		//Intercontinental: three heavy homing missiles, a long way.
-		BulletType icbm = new MissileBulletType(7.5f, 700f){{
-			lifetime = 145f;
-			width = 13f;
-			height = 30f;
+		//Intercontinental: three heavy homing missiles, a long way. Slow, so they can be shot down or dodged,
+		//but whatever they hit pays in full: a shield takes the whole blast, not only the 700 of the impact.
+		BulletType icbm = new MissileBulletType(3f, 700f){{
+			lifetime = 363f;
+			width = 18f;
+			height = 40f;
 			splashDamage = 2600f;
 			splashDamageRadius = 90f;
+			shieldDamageMultiplier = (damage + splashDamage) / damage;
 			buildingDamageMultiplier = 1.3f;
 			homingPower = 0.05f;
 			homingRange = 280f;
