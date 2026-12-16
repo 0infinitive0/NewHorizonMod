@@ -17,6 +17,7 @@ import mindustry.type.weapons.RepairBeamWeapon;
 import newhorizon.NewHorizon;
 import newhorizon.expand.units.crab.OnePerTeamAbility;
 import newhorizon.expand.units.maw.PlatingAbility;
+import newhorizon.expand.units.maw.RampWeapon;
 import newhorizon.expand.units.maw.WaveBurstAbility;
 import newhorizon.expand.units.maw.WhirlpoolAbility;
 import newhorizon.expand.units.unitType.NHUnitType;
@@ -120,8 +121,8 @@ public class MawUnits{
 			shootEffect = Fx.shootSmall;
 		}};
 
-		BulletType gun = new BasicBulletType(11f, 38f){{
-			lifetime = 30f;
+		BulletType gun = new BasicBulletType(24f, 38f){{
+			lifetime = 14f;
 			width = 5f;
 			height = 13f;
 			backColor = lightColor = hitColor = trailColor = Color.valueOf("ffe9a8");
@@ -251,14 +252,15 @@ public class MawUnits{
 			}});
 			float[][] guns = {{17f, 44f}, {24f, -8f}, {19f, -84f}};
 			for(float[] g : guns){
-				weapons.add(new Weapon(NewHorizon.name("maw-gun")){{
+				weapons.add(new RampWeapon(NewHorizon.name("maw-gun")){{
 					x = g[0];
 					y = g[1];
 					mirror = true;
-					alternate = true;
+					alternate = false;
 					rotate = true;
 					rotateSpeed = 12f;
-					reload = 4f;
+					reload = 8f;
+					rampSpeed = 3f;
 					recoil = 1.5f;
 					shootY = 9f;
 					inaccuracy = 2.5f;
