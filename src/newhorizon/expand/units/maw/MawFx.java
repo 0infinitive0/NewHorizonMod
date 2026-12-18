@@ -67,4 +67,81 @@ public class MawFx{
 		Fill.circle(e.x + Angles.trnsx(e.rotation, 6f * e.finpow()), e.y + Angles.trnsy(e.rotation, 6f * e.finpow()), 1.8f * e.fout() + 0.4f);
 		Draw.reset();
 	});
+
+	private static final Color fireC = Color.valueOf("ff6a2a"), hotC = Color.valueOf("ffd27a"), smokeC = Color.valueOf("3a3434"), violetC = Color.valueOf("c58bff");
+
+	/** The ICBM's blast: a white flash, a rolling fireball, a shock ring out to the blast radius, a column of dark smoke and sparks flying out. */
+	public static final Effect icbmBlast = new Effect(80f, 700f, e -> {
+		float fin = e.fin(), fout = e.fout();
+		rand.setSeed(e.id);
+		//smoke first, underneath: dark puffs that drift up and spread
+		Draw.z(Layer.flyingUnit);
+		for(int i = 0; i < 14; i++){
+			float a = rand.random(360f), d = rand.random(10f, 70f) * e.fin(Interp.pow2Out);
+			float rise = 26f * e.fin(Interp.pow2Out) * rand.random(0.5f, 1.2f);
+			Draw.color(smokeC, 0.55f * fout * fout);
+			Fill.circle(e.x + Angles.trnsx(a, d), e.y + Angles.trnsy(a, d) + rise, rand.random(12f, 22f) * (0.5f + 0.7f * e.fin(Interp.pow2Out)));
+		}
+		Draw.z(Layer.flyingUnit + 1f);
+		//fireball: a big core and lobes thrown out of it
+		Draw.color(hotC, fireC, fin);
+		Draw.alpha(0.92f * fout);
+		Fill.circle(e.x, e.y, 62f * e.fin(Interp.pow3Out));
+		for(int i = 0; i < 10; i++){
+			float a = rand.random(360f), d = 54f * e.fin(Interp.pow3Out) * rand.random(0.4f, 1f);
+			Draw.color(hotC, fireC, fin * 0.8f + rand.random(0.2f));
+			Draw.alpha(0.8f * fout);
+			Fill.circle(e.x + Angles.trnsx(a, d), e.y + Angles.trnsy(a, d), rand.random(16f, 30f) * fout + 3f);
+		}
+		//white flash in the first moments
+		float flash = Mathf.curve(fout, 0.8f, 1f);
+		Draw.color(Color.white, flash);
+		Fill.circle(e.x, e.y, 70f * flash);
+		//shock ring
+		Draw.color(Color.white, fireC, fin);
+		Lines.stroke(7f * fout + 0.8f);
+		Lines.circle(e.x, e.y, 98f * e.fin(Interp.pow2Out));
+		Draw.color(fireC, 0.7f * fout);
+		Lines.stroke(3f * fout);
+		Lines.circle(e.x, e.y, 70f * e.fin(Interp.pow3Out));
+		//sparks
+		Draw.color(Color.white, hotC, fin);
+		Lines.stroke(2.4f * fout + 0.3f);
+		for(int i = 0; i < 26; i++){
+			float a = rand.random(360f), d = e.fin(Interp.pow3Out) * rand.random(60f, 130f);
+			Lines.lineAngle(e.x + Angles.trnsx(a, d), e.y + Angles.trnsy(a, d), a, 4f + 12f * fout);
+		}
+		Drawf.light(e.x, e.y, 230f * fout + 30f, fireC, 0.85f * fout);
+		Draw.reset();
+	});
+
+	/** A pod missile's blast: a small fireball with a violet ring and a few sparks. */
+	public static final Effect missileBlast = new Effect(32f, 160f, e -> {
+		float fin = e.fin(), fout = e.fout();
+		rand.setSeed(e.id);
+		Draw.z(Layer.flyingUnit + 1f);
+		Draw.color(hotC, fireC, fin);
+		Draw.alpha(0.9f * fout);
+		Fill.circle(e.x, e.y, 22f * e.fin(Interp.pow3Out));
+		for(int i = 0; i < 5; i++){
+			float a = rand.random(360f), d = 18f * e.fin(Interp.pow3Out) * rand.random(0.4f, 1f);
+			Draw.color(hotC, fireC, fin);
+			Draw.alpha(0.75f * fout);
+			Fill.circle(e.x + Angles.trnsx(a, d), e.y + Angles.trnsy(a, d), rand.random(5f, 9f) * fout + 1f);
+		}
+		float flash = Mathf.curve(fout, 0.7f, 1f);
+		Draw.color(Color.white, flash);
+		Fill.circle(e.x, e.y, 15f * flash);
+		Draw.color(violetC, 0.9f * fout);
+		Lines.stroke(2.6f * fout + 0.3f);
+		Lines.circle(e.x, e.y, 34f * e.fin(Interp.pow2Out));
+		Draw.color(Color.white, violetC, fin);
+		Lines.stroke(1.5f * fout + 0.2f);
+		for(int i = 0; i < 9; i++){
+			float a = rand.random(360f), d = e.fin(Interp.pow3Out) * rand.random(16f, 40f);
+			Lines.lineAngle(e.x + Angles.trnsx(a, d), e.y + Angles.trnsy(a, d), a, 2f + 6f * fout);
+		}
+		Drawf.light(e.x, e.y, 70f * fout + 14f, fireC, 0.7f * fout);
+		Draw.reset();
+	});
 }

@@ -2,6 +2,7 @@ package newhorizon.content.nuke;
 
 import arc.graphics.Color;
 import arc.struct.Seq;
+import mindustry.ai.UnitStance;
 import mindustry.content.Fx;
 import mindustry.entities.bullet.ArtilleryBulletType;
 import mindustry.entities.bullet.BasicBulletType;
@@ -16,8 +17,11 @@ import mindustry.type.weapons.PointDefenseWeapon;
 import mindustry.type.weapons.RepairBeamWeapon;
 import newhorizon.NewHorizon;
 import newhorizon.expand.units.crab.OnePerTeamAbility;
+import newhorizon.expand.units.maw.HoldIcbmStance;
+import newhorizon.expand.units.maw.MawFx;
 import newhorizon.expand.units.maw.PlatingAbility;
 import newhorizon.expand.units.maw.RampWeapon;
+import newhorizon.expand.units.maw.StanceWeapon;
 import newhorizon.expand.units.maw.WaveBurstAbility;
 import newhorizon.expand.units.maw.WhirlpoolAbility;
 import newhorizon.expand.units.unitType.NHUnitType;
@@ -31,65 +35,75 @@ import newhorizon.expand.zmodular.MawEntity;
  */
 public class MawUnits{
 	public static NHUnitType abyssalMaw;
+	/** The Hold ICBMs button: a Maw under orders keeps its intercontinental missiles to itself while it is on. */
+	public static HoldIcbmStance holdIcbm;
 
 	public static void load(){
+		holdIcbm = new HoldIcbmStance();
+
 		//Force fields and unit shields take this share of a missile's or shell's whole blast.
 		float shieldShare = 0.7f;
-		Color deep = Color.valueOf("2a7fa8"), foam = Color.valueOf("8fe3ff"), glow = Color.valueOf("7fe0ff");
+		Color foam = Color.valueOf("8fe3ff"), glow = Color.valueOf("7fe0ff");
+		//Every kind of shot has its own colour, shape and trail, so they can be told apart at a glance.
+		Color icbmC = Color.valueOf("ff6a2a"), shellC = Color.valueOf("5fd0ff"), missileC = Color.valueOf("c58bff"), flakC = Color.valueOf("b8ff5c"), gunC = Color.valueOf("ff9a2a");
 
 		//Intercontinental: three heavy homing missiles, a long way. Slow, so they can be shot down or dodged,
 		//but whatever they hit pays in full: a shield takes the whole blast, not only the 700 of the impact.
-		BulletType icbm = new MissileBulletType(3f, 700f){{
+		BulletType icbm = new MissileBulletType(3f, 700f, NewHorizon.name("maw-icbm-shot")){{
 			lifetime = 363f;
-			width = 18f;
-			height = 40f;
+			width = 24f;
+			height = 64f;
 			splashDamage = 2600f;
 			splashDamageRadius = 90f;
 			shieldDamageMultiplier = shieldShare * (damage + splashDamage) / damage;
 			buildingDamageMultiplier = 1.3f;
 			homingPower = 0.05f;
 			homingRange = 280f;
-			trailLength = 28;
-			trailWidth = 3.2f;
-			trailColor = backColor = lightColor = hitColor = foam;
+			trailLength = 38;
+			trailWidth = 4.6f;
+			trailColor = Color.valueOf("ff9a52");
+			backColor = lightColor = hitColor = icbmC;
 			frontColor = Color.white;
 			collidesAir = false;
-			hitEffect = despawnEffect = Fx.massiveExplosion;
-			hitShake = despawnShake = 8f;
+			hitEffect = despawnEffect = MawFx.icbmBlast;
+			hitShake = despawnShake = 10f;
 			hitSound = despawnSound = Sounds.explosion;
 			shootEffect = Fx.shootBig;
 			smokeEffect = Fx.shootBigSmoke;
 		}};
 
 		//A shell has no impact damage, so the shield damage is read straight from the blast.
-		BulletType shell = new ArtilleryBulletType(5.5f, 0f){
+		BulletType shell = new ArtilleryBulletType(5.5f, 0f, NewHorizon.name("maw-shell-shot")){
 			@Override
 			public float shieldDamage(Bullet b){
 				return (b.damage + splashDamage * b.damageMultiplier()) * shieldDamageMultiplier;
 			}
-		{
-			shieldDamageMultiplier = shieldShare;
-			lifetime = 115f;
-			width = height = 22f;
-			splashDamage = 1800f;
-			splashDamageRadius = 75f;
-			buildingDamageMultiplier = 1.5f;
-			collidesAir = false;
-			trailLength = 18;
-			trailWidth = 3f;
-			trailColor = backColor = lightColor = hitColor = foam;
-			frontColor = Color.white;
-			hitEffect = despawnEffect = Fx.massiveExplosion;
-			hitShake = despawnShake = 6f;
-			hitSound = despawnSound = Sounds.explosion;
-			shootEffect = Fx.shootBig;
-		}
+
+			{
+				shieldDamageMultiplier = shieldShare;
+				lifetime = 115f;
+				width = 15f;
+				height = 27f;
+				splashDamage = 1800f;
+				splashDamageRadius = 75f;
+				buildingDamageMultiplier = 1.5f;
+				collidesAir = false;
+				trailLength = 18;
+				trailWidth = 3f;
+				trailColor = backColor = lightColor = hitColor = shellC;
+				frontColor = Color.white;
+				hitEffect = despawnEffect = Fx.massiveExplosion;
+				hitShake = despawnShake = 6f;
+				hitSound = despawnSound = Sounds.explosion;
+				shootEffect = Fx.shootBig;
+			}
 		};
 
-		BulletType missile = new MissileBulletType(4.8f, 30f){{
-			lifetime = 125f;
-			width = 8f;
-			height = 16f;
+		//Pod missiles reach a bit less far than the artillery (538 against 632).
+		BulletType missile = new MissileBulletType(4.8f, 30f, NewHorizon.name("maw-missile-shot")){{
+			lifetime = 112f;
+			width = 9f;
+			height = 23f;
 			splashDamage = 170f;
 			splashDamageRadius = 38f;
 			shieldDamageMultiplier = shieldShare * (damage + splashDamage) / damage;
@@ -97,35 +111,64 @@ public class MawUnits{
 			homingRange = 200f;
 			weaveScale = 7f;
 			weaveMag = 1.4f;
-			trailLength = 14;
-			trailWidth = 1.8f;
-			trailColor = backColor = lightColor = hitColor = foam;
+			trailLength = 18;
+			trailWidth = 2.2f;
+			trailColor = Color.valueOf("c9a0ff");
+			backColor = lightColor = hitColor = missileC;
 			frontColor = Color.white;
-			hitEffect = despawnEffect = Fx.blastExplosion;
+			hitEffect = despawnEffect = MawFx.missileBlast;
+			hitSound = despawnSound = Sounds.explosion;
 			shootEffect = Fx.shootSmall;
 			smokeEffect = Fx.shootSmallSmoke;
 		}};
 
+		//The little shards a flak shell bursts into.
+		BulletType flakFrag = new BasicBulletType(3.4f, 16f){{
+			lifetime = 22f;
+			width = 4f;
+			height = 10f;
+			collidesGround = false;
+			backColor = lightColor = hitColor = trailColor = flakC;
+			frontColor = Color.white;
+			trailLength = 5;
+			trailWidth = 1.1f;
+			hitEffect = Fx.hitBulletColor;
+			despawnEffect = Fx.none;
+			shootEffect = Fx.none;
+			smokeEffect = Fx.none;
+		}};
+
 		BulletType flak = new FlakBulletType(5.6f, 8f){{
+			sprite = NewHorizon.name("maw-flak-shot");
 			lifetime = 66f;
-			width = 8f;
-			height = 14f;
-			splashDamage = 150f;
+			width = 10f;
+			height = 19f;
+			splashDamage = 100f;
 			splashDamageRadius = 68f;
 			scaledSplashDamage = true;
 			explodeRange = 60f;
 			collidesGround = false;
-			backColor = lightColor = hitColor = trailColor = Color.valueOf("ffcf6a");
+			fragBullets = 9;
+			fragBullet = flakFrag;
+			fragVelocityMin = 0.5f;
+			fragVelocityMax = 1.2f;
+			trailLength = 8;
+			trailWidth = 1.6f;
+			backColor = lightColor = hitColor = trailColor = flakC;
 			frontColor = Color.white;
 			hitEffect = despawnEffect = Fx.flakExplosionBig;
 			shootEffect = Fx.shootSmall;
 		}};
 
-		BulletType gun = new BasicBulletType(24f, 38f){{
+		//Machine gun: a fast tracer with an orange glow.
+		BulletType gun = new BasicBulletType(24f, 22f, NewHorizon.name("maw-gun-shot")){{
 			lifetime = 14f;
-			width = 5f;
-			height = 13f;
-			backColor = lightColor = hitColor = trailColor = Color.valueOf("ffe9a8");
+			width = 6f;
+			height = 21f;
+			shrinkY = 0f;
+			trailLength = 7;
+			trailWidth = 1.5f;
+			backColor = lightColor = hitColor = trailColor = gunC;
 			frontColor = Color.white;
 			hitEffect = Fx.hitBulletColor;
 			despawnEffect = Fx.none;
@@ -154,14 +197,15 @@ public class MawUnits{
 			trailScl = 3.4f;
 			engineSize = 0f;
 			useUnitCap = true;
+			stances = Seq.with(UnitStance.stop, UnitStance.holdFire, UnitStance.pursueTarget, UnitStance.patrol, holdIcbm);
 
 			//Close range: the whirlpool and the wave burst.
 			abilities.add(new WhirlpoolAbility(){{
-				radius = 300f;
+				radius = 220f;
 				color = Color.valueOf("5fd0ff");
 			}});
 			abilities.add(new WaveBurstAbility(){{
-				radius = 380f;
+				radius = 280f;
 				color = foam;
 			}});
 			//Reactive plating: four whole shots, one charge back a second, half a second untouchable when one goes.
@@ -170,14 +214,16 @@ public class MawUnits{
 			}});
 			abilities.add(new OnePerTeamAbility());
 
-			//Extra long range: the intercontinental missiles, three at a time.
-			weapons.add(new Weapon(NewHorizon.name("maw-icbm")){{
+			//Extra long range: the intercontinental missiles, three at a time, one salvo every fifteen seconds.
+			//The Hold ICBMs button keeps them quiet for a Maw under orders.
+			weapons.add(new StanceWeapon(NewHorizon.name("maw-icbm")){{
+				holdStance = holdIcbm;
 				x = 0f;
-				y = 52f;
+				y = 60f;
 				mirror = false;
 				rotate = true;
 				rotateSpeed = 2.4f;
-				reload = 600f;
+				reload = 900f;
 				recoil = 5f;
 				shootY = 14f;
 				shootCone = 25f;
@@ -186,27 +232,27 @@ public class MawUnits{
 				shoot = new ShootSpread(3, 7f){{ shotDelay = 12f; }};
 				bullet = icbm;
 			}});
-			//Long range: heavy artillery, and missile volleys of twelve.
+			//Long range: heavy artillery on the centreline, and missile volleys of twelve from the pods aft.
 			float[] shellY = {22f, -12f};
-				for(float sy : shellY){
-					weapons.add(new Weapon(NewHorizon.name("maw-artillery")){{
-						x = 0f;
-						y = sy;
-						mirror = false;
-						rotate = true;
-						rotateSpeed = 3f;
-						reload = 140f;
-						recoil = 8f;
-						shootY = 16f;
-						shootCone = 12f;
-						inaccuracy = 1.5f;
-						shootSound = Sounds.shootArtillery;
-						bullet = shell;
-					}});
-				}
-				weapons.add(new Weapon(NewHorizon.name("maw-missile")){{
-				x = 24f;
-				y = -34f;
+			for(float sy : shellY){
+				weapons.add(new Weapon(NewHorizon.name("maw-artillery")){{
+					x = 0f;
+					y = sy;
+					mirror = false;
+					rotate = true;
+					rotateSpeed = 3f;
+					reload = 140f;
+					recoil = 8f;
+					shootY = 16f;
+					shootCone = 12f;
+					inaccuracy = 1.5f;
+					shootSound = Sounds.shootArtillery;
+					bullet = shell;
+				}});
+			}
+			weapons.add(new Weapon(NewHorizon.name("maw-missile")){{
+				x = 17f;
+				y = -70f;
 				mirror = true;
 				alternate = false;
 				rotate = true;
@@ -214,42 +260,35 @@ public class MawUnits{
 				reload = 150f;
 				recoil = 3f;
 				shootY = 8f;
-				shootCone = 30f;
+				shootCone = 40f;
+				inaccuracy = 5f;
+				velocityRnd = 0.16f;
 				shootSound = Sounds.shootMissile;
-				shoot = new ShootSpread(12, 3.5f){{ shotDelay = 2.5f; }};
+				shoot = new ShootSpread(12, 5f){{ shotDelay = 2.5f; }};
 				bullet = missile;
 			}});
-			//Mid range: flak against anything that flies, and fast machine guns.
-			weapons.add(new Weapon(NewHorizon.name("maw-flak")){{
-				x = 27f;
-				y = 34f;
-				mirror = true;
-				alternate = true;
-				rotate = true;
-				rotateSpeed = 10f;
-				reload = 14f;
-				recoil = 3f;
-				shootY = 8f;
-				inaccuracy = 3f;
-				shootCone = 25f;
-				shootSound = Sounds.shootScatter;
-				bullet = flak;
-			}});
-			weapons.add(new Weapon(NewHorizon.name("maw-flak")){{
-				x = 28f;
-				y = -8f;
-				mirror = true;
-				alternate = true;
-				rotate = true;
-				rotateSpeed = 10f;
-				reload = 14f;
-				recoil = 3f;
-				shootY = 8f;
-				inaccuracy = 3f;
-				shootCone = 25f;
-				shootSound = Sounds.shootScatter;
-				bullet = flak;
-			}});
+			//Mid range: flak against anything that flies, three shells to a shot, and fast machine guns.
+			float[][] flaks = {{22f, 14f}, {22f, -40f}};
+			for(float[] f : flaks){
+				weapons.add(new Weapon(NewHorizon.name("maw-flak")){{
+					x = f[0];
+					y = f[1];
+					mirror = true;
+					alternate = true;
+					rotate = true;
+					rotateSpeed = 10f;
+					reload = 14f;
+					recoil = 3f;
+					shootY = 8f;
+					inaccuracy = 4f;
+					velocityRnd = 0.08f;
+					shootCone = 30f;
+					shootSound = Sounds.shootScatter;
+					shoot = new ShootSpread(3, 7f);
+					bullet = flak;
+				}});
+			}
+			//The machine guns start slow and spin up over five seconds of fire, to twenty shots a second each.
 			float[][] guns = {{17f, 44f}, {24f, -8f}, {19f, -84f}};
 			for(float[] g : guns){
 				weapons.add(new RampWeapon(NewHorizon.name("maw-gun")){{
@@ -259,8 +298,11 @@ public class MawUnits{
 					alternate = false;
 					rotate = true;
 					rotateSpeed = 12f;
-					reload = 8f;
-					rampSpeed = 3f;
+					//a mirrored pair doubles this: each gun starts at 4 shots a second
+					reload = 7.5f;
+					rampSpeed = 5f;
+					linearWarmup = true;
+					shootWarmupSpeed = 1f / 300f;
 					recoil = 1.5f;
 					shootY = 9f;
 					inaccuracy = 2.5f;
@@ -292,8 +334,8 @@ public class MawUnits{
 			}
 			//The healing beam: it only mends what is on its side.
 			weapons.add(new RepairBeamWeapon(NewHorizon.name("maw-heal")){{
-				x = 11f;
-				y = -8f;
+				x = 17f;
+				y = -26f;
 				mirror = true;
 				controllable = false;
 				autoTarget = true;
