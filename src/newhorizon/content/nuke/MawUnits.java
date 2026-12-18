@@ -4,6 +4,7 @@ import arc.graphics.Color;
 import arc.struct.Seq;
 import mindustry.ai.UnitStance;
 import mindustry.content.Fx;
+import mindustry.entities.abilities.ShieldRegenFieldAbility;
 import mindustry.entities.bullet.ArtilleryBulletType;
 import mindustry.entities.bullet.BasicBulletType;
 import mindustry.entities.bullet.BulletType;
@@ -17,6 +18,7 @@ import mindustry.type.weapons.PointDefenseWeapon;
 import mindustry.type.weapons.RepairBeamWeapon;
 import newhorizon.NewHorizon;
 import newhorizon.expand.units.crab.OnePerTeamAbility;
+import newhorizon.expand.units.maw.AutoWeapon;
 import newhorizon.expand.units.maw.HoldIcbmStance;
 import newhorizon.expand.units.maw.MawFx;
 import newhorizon.expand.units.maw.PlatingAbility;
@@ -43,6 +45,8 @@ public class MawUnits{
 
 		//Force fields and unit shields take this share of a missile's or shell's whole blast.
 		float shieldShare = 0.7f;
+		//Pod missiles are many and small, so they strip a shield less well than a single big blast.
+		float podShieldShare = 0.5f;
 		Color foam = Color.valueOf("8fe3ff"), glow = Color.valueOf("7fe0ff");
 		//Every kind of shot has its own colour, shape and trail, so they can be told apart at a glance.
 		Color icbmC = Color.valueOf("ff6a2a"), shellC = Color.valueOf("5fd0ff"), missileC = Color.valueOf("c58bff"), flakC = Color.valueOf("b8ff5c"), gunC = Color.valueOf("ff9a2a");
@@ -106,7 +110,7 @@ public class MawUnits{
 			height = 23f;
 			splashDamage = 170f;
 			splashDamageRadius = 38f;
-			shieldDamageMultiplier = shieldShare * (damage + splashDamage) / damage;
+			shieldDamageMultiplier = podShieldShare * (damage + splashDamage) / damage;
 			homingPower = 0.08f;
 			homingRange = 200f;
 			weaveScale = 7f;
@@ -212,10 +216,13 @@ public class MawUnits{
 			abilities.add(new PlatingAbility(){{
 				color = glow;
 			}});
+			//Shield regeneration: it keeps a shield up on itself and on every friendly unit near it, 100 a second up to 4000.
+			abilities.add(new ShieldRegenFieldAbility(100f, 4000f, 60f, 360f));
 			abilities.add(new OnePerTeamAbility());
 
 			//Extra long range: the intercontinental missiles, three at a time, one salvo every fifteen seconds.
-			//The Hold ICBMs button keeps them quiet for a Maw under orders.
+			//The Hold ICBMs button keeps them quiet for a Maw under orders. They are the one weapon a pilot still aims and fires
+			//by hand: every other gun, pod and turret aims itself while the Maw is flown.
 			weapons.add(new StanceWeapon(NewHorizon.name("maw-icbm")){{
 				holdStance = holdIcbm;
 				x = 0f;
@@ -235,7 +242,7 @@ public class MawUnits{
 			//Long range: heavy artillery on the centreline, and missile volleys of twelve from the pods aft.
 			float[] shellY = {22f, -12f};
 			for(float sy : shellY){
-				weapons.add(new Weapon(NewHorizon.name("maw-artillery")){{
+				weapons.add(new AutoWeapon(NewHorizon.name("maw-artillery")){{
 					x = 0f;
 					y = sy;
 					mirror = false;
@@ -250,7 +257,7 @@ public class MawUnits{
 					bullet = shell;
 				}});
 			}
-			weapons.add(new Weapon(NewHorizon.name("maw-missile")){{
+			weapons.add(new AutoWeapon(NewHorizon.name("maw-missile")){{
 				x = 17f;
 				y = -70f;
 				mirror = true;
@@ -270,7 +277,7 @@ public class MawUnits{
 			//Mid range: flak against anything that flies, three shells to a shot, and fast machine guns.
 			float[][] flaks = {{22f, 14f}, {22f, -40f}};
 			for(float[] f : flaks){
-				weapons.add(new Weapon(NewHorizon.name("maw-flak")){{
+				weapons.add(new AutoWeapon(NewHorizon.name("maw-flak")){{
 					x = f[0];
 					y = f[1];
 					mirror = true;
