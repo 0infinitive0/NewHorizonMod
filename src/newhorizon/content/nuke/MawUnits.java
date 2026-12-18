@@ -43,10 +43,8 @@ public class MawUnits{
 	public static void load(){
 		holdIcbm = new HoldIcbmStance();
 
-		//Force fields and unit shields take this share of a missile's or shell's whole blast.
-		float shieldShare = 0.7f;
-		//Pod missiles are many and small, so they strip a shield less well than a single big blast.
-		float podShieldShare = 0.5f;
+		//Force fields and unit shields take this share of a whole blast: half for missiles (ICBM and pods), 70% for artillery shells.
+		float shieldShare = 0.5f, shellShieldShare = 0.7f;
 		Color foam = Color.valueOf("8fe3ff"), glow = Color.valueOf("7fe0ff");
 		//Every kind of shot has its own colour, shape and trail, so they can be told apart at a glance.
 		Color icbmC = Color.valueOf("ff6a2a"), shellC = Color.valueOf("5fd0ff"), missileC = Color.valueOf("c58bff"), flakC = Color.valueOf("b8ff5c"), gunC = Color.valueOf("ff9a2a");
@@ -84,7 +82,7 @@ public class MawUnits{
 			}
 
 			{
-				shieldDamageMultiplier = shieldShare;
+				shieldDamageMultiplier = shellShieldShare;
 				lifetime = 115f;
 				width = 15f;
 				height = 27f;
@@ -110,7 +108,7 @@ public class MawUnits{
 			height = 23f;
 			splashDamage = 170f;
 			splashDamageRadius = 38f;
-			shieldDamageMultiplier = podShieldShare * (damage + splashDamage) / damage;
+			shieldDamageMultiplier = shieldShare * (damage + splashDamage) / damage;
 			homingPower = 0.08f;
 			homingRange = 200f;
 			weaveScale = 7f;
