@@ -33,7 +33,7 @@ import newhorizon.expand.zmodular.MawEntity;
  * The Abyssal Maw: one to a team, a slow battleship with huge health and armour. It reaches out with intercontinental missiles, then heavy
  * artillery and missile volleys, then flak and machine guns; up close its whirlpool and wave burst grind down whatever floats or walks beside
  * it. Point defence and a healing beam look after the ship and its friends, and reactive plating turns away whole shots. Continuous lasers and
- * damage over time are what hurt it. It is made in the Abyssal Dock.
+ * damage over time (which wears the plating down fast) are what hurt it. It is made in the Abyssal Dock.
  */
 public class MawUnits{
 	public static NHUnitType abyssalMaw;
