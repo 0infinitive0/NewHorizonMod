@@ -22,11 +22,9 @@ import newhorizon.expand.units.maw.PlatingAbility;
  * <ul>
  * <li>A shot (a bullet, a blast, an instant beam) that arrives with a charge in stock is turned away whatever its damage; the charge is spent
  * and for a moment nothing hurts the ship and nothing more is spent.</li>
- * <li>Damage from a continuous laser whose beam passes through the ship is not a shot: it passes the plating, ignores armour and is
- * multiplied.</li>
- * <li>Damage over time is not a shot either: it eats the plating charge by charge (each charge soaks a slice of the ship's health, see
- * {@link PlatingAbility#dotCapacity}) and stops the charges coming back for a moment; only what the plating cannot soak reaches the hull, without
- * armour and multiplied.</li>
+ * <li>Damage over time, and damage from a continuous laser whose beam passes through the ship, is not a shot: it eats the plating charge by
+ * charge (each charge soaks a slice of the ship's health, see {@link PlatingAbility#soakCapacity}); only what the plating cannot soak reaches the
+ * hull, without armour and multiplied.</li>
  * </ul>
  *
  * <p>This class is in the package that sorts last (see {@link ChimeraEntity}): {@link EntityRegister} gives ids in the order of the classes'
@@ -40,8 +38,6 @@ public class MawEntity extends UnitWaterMove{
 	/** Damage over time being dealt right now, and a continuous laser's damage being dealt right now. */
 	private int dot;
 	private boolean laser;
-	/** Ticks left in which damage over time keeps the charges from coming back. */
-	private float dotPause;
 
 	@Override
 	public int classId(){
@@ -67,8 +63,7 @@ public class MawEntity extends UnitWaterMove{
 		if(p == null) return;
 		if(plating < 0f) plating = p.max;
 		if(invuln > 0f) invuln = Math.max(0f, invuln - Time.delta);
-		if(dotPause > 0f) dotPause = Math.max(0f, dotPause - Time.delta);
-		else plating = Math.min(p.max, plating + Time.delta / 60f * p.regen);
+		plating = Math.min(p.max, plating + Time.delta / 60f * p.regen);
 	}
 
 	@Override
@@ -97,9 +92,12 @@ public class MawEntity extends UnitWaterMove{
 		PlatingAbility p = platingAbility();
 		//A continuous laser's tick: no armour, and more of it.
 		if(p != null && dot == 0 && !laser && amount > 0f && !Vars.net.client() && continuousPasses()){
+			if(invuln > 0f) return;
+			float rest = soak(amount * p.laserMult, p);
+			if(rest <= 0f) return;
 			laser = true;
 			try{
-				super.damagePierce(amount * p.laserMult);
+				super.damagePierce(rest);
 			}finally{
 				laser = false;
 			}
@@ -124,8 +122,8 @@ public class MawEntity extends UnitWaterMove{
 	}
 
 	/**
-	 * Damage over time: the plating soaks it first, a charge for every slice of the ship's health it deals, and no charge comes back while it
-	 * lasts. What the plating cannot soak reaches the hull without armour, and more of it.
+	 * Damage over time: the plating soaks it first, a charge for every slice of the ship's health it deals. What the plating cannot soak reaches
+	 * the hull without armour, and more of it.
 	 */
 	private void dotHit(float amount){
 		PlatingAbility p = platingAbility();
@@ -133,22 +131,22 @@ public class MawEntity extends UnitWaterMove{
 			dotDirect(amount, p);
 			return;
 		}
-		if(plating < 0f) plating = p.max;
 		//The moment after a charge went: nothing hurts it.
 		if(invuln > 0f) return;
-		float dmg = amount * p.dotMult * Time.delta;
-		if(dmg <= 0f) return;
-		dotPause = p.dotPause;
-		float cost = dmg / Math.max(1f, maxHealth * p.dotCapacity);
-		if(plating > 0f){
-			float before = plating;
-			float soaked = Math.min(plating, cost);
-			plating -= soaked;
-			if((int)Math.ceil(before) > (int)Math.ceil(plating)) Call.effect(MawFx.plateBlock, x, y, hitSize * 0.62f, p.color);
-			if(soaked >= cost) return;
-			dmg *= 1f - soaked / cost;
-		}
-		dotDirect(dmg / Time.delta / p.dotMult, p);
+		float rest = soak(amount * p.dotMult * Time.delta, p);
+		if(rest > 0f) dotDirect(rest / Time.delta / p.dotMult, p);
+	}
+
+	/** The plating soaks damage, a charge for every {@link PlatingAbility#soakCapacity} of the ship's health; returns what it could not soak. */
+	private float soak(float dmg, PlatingAbility p){
+		if(plating < 0f) plating = p.max;
+		if(dmg <= 0f || plating <= 0f) return dmg;
+		float cost = dmg / Math.max(1f, maxHealth * p.soakCapacity);
+		float before = plating;
+		float soaked = Math.min(plating, cost);
+		plating -= soaked;
+		if((int)Math.ceil(before) > (int)Math.ceil(plating)) Call.effect(MawFx.plateBlock, x, y, hitSize * 0.62f, p.color);
+		return soaked >= cost ? 0f : dmg * (1f - soaked / cost);
 	}
 
 	/** Damage over time that the plating did not soak: no armour, no plating, and more of it. */

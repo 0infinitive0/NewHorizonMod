@@ -18,10 +18,9 @@ import newhorizon.expand.zmodular.MawEntity;
  * time in which the ship takes no damage at all and nothing more is spent; charges come back at a steady rate. The work is done where the ship
  * takes damage, in {@link MawEntity}; this class holds the numbers and draws the charges.
  *
- * <p>Damage that is not a shot is not turned away. A continuous laser's beam passes the plating, ignores armour and hurts {@link #laserMult} times
- * more. Damage over time (poison, burning, fallout) wears the plating down instead: each charge soaks {@link #dotCapacity} of the ship's health in
- * damage, no charge comes back for {@link #dotPause} ticks after the last tick of it, and what the plating cannot soak hurts {@link #dotMult} times
- * more and ignores armour.
+ * <p>Damage that is not a shot is not turned away: it wears the plating down. A continuous laser's beam and damage over time (poison, burning,
+ * fallout) are soaked, each charge taking {@link #soakCapacity} of the ship's health in damage; what the plating cannot soak ignores armour and
+ * hurts {@link #laserMult} (lasers) or {@link #dotMult} (damage over time) times more.
  */
 public class PlatingAbility extends Ability{
 	/** How many shots it can turn away. */
@@ -34,10 +33,8 @@ public class PlatingAbility extends Ability{
 	public float laserMult = 1.5f;
 	/** What damage over time is multiplied by (it ignores armour too). */
 	public float dotMult = 2f;
-	/** How much damage over time one charge soaks, as a share of the ship's maximum health (after {@link #dotMult}). */
-	public float dotCapacity = 0.01f;
-	/** Ticks after damage over time in which no charge comes back. */
-	public float dotPause = 60f;
+	/** How much damage over time or from a continuous laser one charge soaks, as a share of the ship's maximum health (after the multipliers). */
+	public float soakCapacity = 0.01f;
 	public Color color = Color.valueOf("7fe0ff");
 
 	@Override
@@ -77,7 +74,7 @@ public class PlatingAbility extends Ability{
 	@Override
 	public void addStats(Table t){
 		super.addStats(t);
-		t.add(Core.bundle.format("ability.nh-plating.stats", max, regen, window / 60f, laserMult, dotMult, dotCapacity * 100f, dotPause / 60f)).wrap().width(320f).left();
+		t.add(Core.bundle.format("ability.nh-plating.stats", max, regen, window / 60f, laserMult, dotMult, soakCapacity * 100f)).wrap().width(320f).left();
 		t.row();
 	}
 
