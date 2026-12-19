@@ -164,7 +164,8 @@ public class MawUnits{
 
 		//Machine gun: a fast tracer with an orange glow.
 		BulletType gun = new BasicBulletType(24f, 22f, NewHorizon.name("maw-gun-shot")){{
-			lifetime = 14f;
+			//264 out: well short of the flak's 370.
+			lifetime = 11f;
 			width = 6f;
 			height = 21f;
 			shrinkY = 0f;
@@ -265,11 +266,11 @@ public class MawUnits{
 				reload = 150f;
 				recoil = 3f;
 				shootY = 8f;
-				shootCone = 40f;
-				inaccuracy = 5f;
-				velocityRnd = 0.16f;
+				shootCone = 60f;
+				inaccuracy = 9f;
+				velocityRnd = 0.2f;
 				shootSound = Sounds.shootMissile;
-				shoot = new ShootSpread(12, 5f){{ shotDelay = 2.5f; }};
+				shoot = new ShootSpread(12, 8f){{ shotDelay = 2.5f; }};
 				bullet = missile;
 			}});
 			//Mid range: flak against anything that flies, three shells to a shot, and fast machine guns.
