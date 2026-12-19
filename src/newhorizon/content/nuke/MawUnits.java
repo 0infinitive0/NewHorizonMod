@@ -86,8 +86,8 @@ public class MawUnits{
 				lifetime = 115f;
 				width = 15f;
 				height = 27f;
-				splashDamage = 1800f;
-				splashDamageRadius = 75f;
+				splashDamage = 350f;
+				splashDamageRadius = 55f;
 				buildingDamageMultiplier = 1.5f;
 				collidesAir = false;
 				trailLength = 18;
@@ -95,7 +95,7 @@ public class MawUnits{
 				trailColor = backColor = lightColor = hitColor = shellC;
 				frontColor = Color.white;
 				hitEffect = despawnEffect = Fx.massiveExplosion;
-				hitShake = despawnShake = 6f;
+				hitShake = despawnShake = 4f;
 				hitSound = despawnSound = Sounds.explosion;
 				shootEffect = Fx.shootBig;
 			}
@@ -238,7 +238,7 @@ public class MawUnits{
 				shoot = new ShootSpread(3, 7f){{ shotDelay = 12f; }};
 				bullet = icbm;
 			}});
-			//Long range: heavy artillery on the centreline, and missile volleys of twelve from the pods aft.
+			//Long range: volleys of four artillery shells on the centreline, and missile volleys of twelve from the pods aft.
 			float[] shellY = {22f, -12f};
 			for(float sy : shellY){
 				weapons.add(new AutoWeapon(NewHorizon.name("maw-artillery")){{
@@ -250,9 +250,12 @@ public class MawUnits{
 					reload = 140f;
 					recoil = 8f;
 					shootY = 16f;
-					shootCone = 12f;
-					inaccuracy = 1.5f;
+					shootCone = 22f;
+					inaccuracy = 2.5f;
+					velocityRnd = 0.1f;
 					shootSound = Sounds.shootArtillery;
+					//A volley of four, fanned out so it lands in a patch.
+					shoot = new ShootSpread(4, 4f){{ shotDelay = 7f; }};
 					bullet = shell;
 				}});
 			}
