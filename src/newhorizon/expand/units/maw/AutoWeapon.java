@@ -22,6 +22,9 @@ public class AutoWeapon extends Weapon{
 		if(auto){
 			controllable = false;
 			autoTarget = true;
+			//The unit has just copied the pilot's trigger (not held) onto the mount, and the base class works out the warm-up from it before it
+			//targets: put back what the weapon decided last frame, or a weapon that ramps up would never leave zero.
+			mount.shoot = mount.target != null;
 		}
 		try{
 			super.update(unit, mount);
