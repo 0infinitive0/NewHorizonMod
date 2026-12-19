@@ -86,7 +86,7 @@ public class MawUnits{
 				lifetime = 115f;
 				width = 15f;
 				height = 27f;
-				splashDamage = 350f;
+				splashDamage = 250f;
 				splashDamageRadius = 55f;
 				buildingDamageMultiplier = 1.5f;
 				collidesAir = false;
