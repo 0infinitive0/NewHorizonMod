@@ -183,7 +183,7 @@ public class MawUnits{
 		//A torpedo launch: the shot is the torpedo unit itself, which swims off to the nearest enemy ship.
 		BulletType torpedoShot = new BulletType(0f, 0f){{
 			spawnUnit = TorpedoUnits.torpedo;
-			rangeOverride = 520f;
+			rangeOverride = 740f;
 			hittable = false;
 			absorbable = false;
 			collides = false;
@@ -290,7 +290,7 @@ public class MawUnits{
 				shoot = new ShootSpread(12, 8f){{ shotDelay = 2.5f; }};
 				bullet = missile;
 			}});
-			//Torpedo tubes aft on the centreline: they sense enemy ships within 520 and launch a pair of torpedoes at the nearest, which then swim
+			//Torpedo tubes aft on the centreline: they sense enemy ships within 740, beyond the Omura's 496, and launch a pair of torpedoes at the nearest, which then swim
 			//after any ship they can see. They do nothing against anything that is not afloat, and are never fired by hand.
 			float[] tubeY = {-52f, -76f};
 			for(float ty : tubeY){

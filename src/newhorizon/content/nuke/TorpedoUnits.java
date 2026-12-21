@@ -32,9 +32,9 @@ public class TorpedoUnits{
 			health = 700f;
 			armor = 6f;
 			hitSize = 14f;
-			//It looks for ships 360 away, turns on the nearest and goes off when it is within 36 of it.
+			//It looks for ships 800 away, turns on the nearest and goes off when it is within 36 of it.
 			range = 14f;
-			maxRange = 360f;
+			maxRange = 800f;
 			singleTarget = true;
 			homingDelay = 24f;
 			targetAir = false;
