@@ -39,7 +39,7 @@ public class MawHoleBulletType extends BulletType{
 
 	public MawHoleBulletType(){
 		super(0f, 0f);
-		lifetime = 60f * 10f;
+		lifetime = 60f * 15f;
 		collides = false;
 		collidesTiles = false;
 		collidesGround = true;

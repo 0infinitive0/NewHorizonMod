@@ -91,7 +91,7 @@ public class MawUnits{
 			blockPulse = 600f;
 			blastRadius = 300f;
 			blastDamage = 5000f;
-			lifetime = 60f * 10f;
+			lifetime = 60f * 15f;
 		}};
 		holeShell = new HoleShellBulletType(3f, NewHorizon.name("maw-hole-shot")){{
 			hole = blackHole;
@@ -269,7 +269,7 @@ public class MawUnits{
 			abilities.add(new ShieldRegenFieldAbility(100f, 4000f, 60f, 360f));
 			abilities.add(new OnePerTeamAbility());
 
-			//Extra long range: the black hole cannon (the old intercontinental missile mount), three shells at a time, one salvo every fifteen seconds.
+			//Extra long range: the black hole cannon (the old intercontinental missile mount), one shell every ten seconds.
 			//The Hold ICBMs button (now: hold the black hole cannon) keeps it quiet for a Maw under orders. They are the one weapon a pilot still aims and fires
 			//by hand: every other gun, pod and turret aims itself while the Maw is flown.
 			weapons.add(new StanceWeapon(NewHorizon.name("maw-icbm")){{
@@ -279,13 +279,12 @@ public class MawUnits{
 				mirror = false;
 				rotate = true;
 				rotateSpeed = 2.4f;
-				reload = 900f;
+				reload = 600f;
 				recoil = 5f;
 				shootY = 14f;
 				shootCone = 25f;
 				inaccuracy = 2f;
 				shootSound = Sounds.shootMissileLarge;
-				shoot = new ShootSpread(3, 7f){{ shotDelay = 12f; }};
 				bullet = holeShell;
 			}});
 			//Long range: volleys of four artillery shells on the centreline, and missile volleys of twelve from the pods aft.
