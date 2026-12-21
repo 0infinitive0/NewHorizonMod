@@ -24,6 +24,7 @@ import newhorizon.expand.units.maw.MawFx;
 import newhorizon.expand.units.maw.PlatingAbility;
 import newhorizon.expand.units.maw.RampWeapon;
 import newhorizon.expand.units.maw.StanceWeapon;
+import newhorizon.expand.units.maw.TorpedoWeapon;
 import newhorizon.expand.units.maw.WaveBurstAbility;
 import newhorizon.expand.units.maw.WhirlpoolAbility;
 import newhorizon.expand.units.unitType.NHUnitType;
@@ -179,6 +180,19 @@ public class MawUnits{
 			smokeEffect = Fx.none;
 		}};
 
+		//A torpedo launch: the shot is the torpedo unit itself, which swims off to the nearest enemy ship.
+		BulletType torpedoShot = new BulletType(0f, 0f){{
+			spawnUnit = TorpedoUnits.torpedo;
+			rangeOverride = 520f;
+			hittable = false;
+			absorbable = false;
+			collides = false;
+			instantDisappear = true;
+			hitEffect = despawnEffect = Fx.none;
+			shootEffect = Fx.shootBig;
+			smokeEffect = Fx.shootBigSmoke;
+		}};
+
 		abyssalMaw = new NHUnitType("abyssal-maw"){{
 			constructor = MawEntity::new;
 			naval = true;
@@ -276,6 +290,26 @@ public class MawUnits{
 				shoot = new ShootSpread(12, 8f){{ shotDelay = 2.5f; }};
 				bullet = missile;
 			}});
+			//Torpedo tubes aft on the centreline: they sense enemy ships within 520 and launch a pair of torpedoes at the nearest, which then swim
+			//after any ship they can see. They do nothing against anything that is not afloat, and are never fired by hand.
+			float[] tubeY = {-52f, -76f};
+			for(float ty : tubeY){
+				weapons.add(new TorpedoWeapon(NewHorizon.name("maw-torpedo")){{
+					x = 0f;
+					y = ty;
+					mirror = false;
+					rotate = true;
+					rotateSpeed = 4f;
+					reload = 300f;
+					recoil = 2f;
+					shootY = 12f;
+					shootCone = 30f;
+					inaccuracy = 2f;
+					shootSound = Sounds.shootMissile;
+					shoot = new ShootSpread(2, 10f){{ shotDelay = 10f; }};
+					bullet = torpedoShot;
+				}});
+			}
 			//Mid range: flak against anything that flies, three shells to a shot, and fast machine guns.
 			float[][] flaks = {{22f, 14f}, {22f, -40f}};
 			for(float[] f : flaks){
