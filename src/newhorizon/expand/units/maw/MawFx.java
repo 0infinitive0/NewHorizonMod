@@ -115,6 +115,58 @@ public class MawFx{
 		Draw.reset();
 	});
 
+	private static final Color holeC = Color.valueOf("c58bff"), holeDark = Color.valueOf("5a2fd0");
+
+	/** A black hole opening where the shell hit: a ring falling into a dark point. */
+	public static final Effect holeBirth = new Effect(40f, 400f, e -> {
+		float fin = e.fin(), fout = e.fout();
+		Draw.z(Layer.effect + 0.4f);
+		Draw.color(holeC, fout);
+		Lines.stroke(5f * fout + 0.5f);
+		Lines.circle(e.x, e.y, 110f * e.fout(Interp.pow3Out));
+		Draw.color(holeDark, 0.8f * fout);
+		Fill.circle(e.x, e.y, 30f * fin * fout * 2f);
+		Draw.color(Color.white, fout * fout);
+		Fill.circle(e.x, e.y, 8f * fout);
+		Drawf.light(e.x, e.y, 160f * fout + 20f, holeC, 0.7f * fout);
+		Draw.reset();
+	});
+
+	/** The once-a-second pulse of a black hole: a ring that sweeps in from the edge. The rotation is the radius. */
+	public static final Effect holePulse = new Effect(28f, 800f, e -> {
+		Draw.z(Layer.effect + 0.3f);
+		Draw.color(e.color, 0.7f * e.fout());
+		Lines.stroke(4f * e.fout() + 0.5f);
+		Lines.circle(e.x, e.y, e.rotation * e.fout(Interp.pow2In));
+		Draw.reset();
+	});
+
+	/** A black hole going off: it folds into a point, then throws a violet shock wave out to the blast radius. The rotation is the radius. */
+	public static final Effect holeBlast = new Effect(70f, 900f, e -> {
+		float r = e.rotation, fin = e.fin(), fout = e.fout();
+		rand.setSeed(e.id);
+		Draw.z(Layer.effect + 0.6f);
+		float flash = Mathf.curve(fout, 0.75f, 1f);
+		Draw.color(Color.white, flash);
+		Fill.circle(e.x, e.y, r * 0.35f * flash);
+		Draw.color(e.color, 0.45f * fout);
+		Fill.circle(e.x, e.y, r * e.fin(Interp.pow3Out));
+		Draw.color(Color.white, e.color, fin);
+		Lines.stroke(9f * fout + 1f);
+		Lines.circle(e.x, e.y, r * e.fin(Interp.pow2Out));
+		Draw.color(holeDark, 0.9f * fout);
+		Lines.stroke(4f * fout);
+		Lines.circle(e.x, e.y, r * 0.7f * e.fin(Interp.pow3Out));
+		Draw.color(Color.white, e.color, fin);
+		Lines.stroke(2.4f * fout + 0.3f);
+		for(int i = 0; i < 30; i++){
+			float a = rand.random(360f), d = e.fin(Interp.pow3Out) * r * rand.random(0.5f, 1.05f);
+			Lines.lineAngle(e.x + Angles.trnsx(a, d), e.y + Angles.trnsy(a, d), a, 6f + 18f * fout);
+		}
+		Drawf.light(e.x, e.y, r * 1.5f * fout + 20f, e.color, 0.8f * fout);
+		Draw.reset();
+	});
+
 	/** A pod missile's blast: a small fireball with a violet ring and a few sparks. */
 	public static final Effect missileBlast = new Effect(32f, 160f, e -> {
 		float fin = e.fin(), fout = e.fout();

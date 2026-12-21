@@ -20,6 +20,8 @@ import newhorizon.NewHorizon;
 import newhorizon.expand.units.crab.OnePerTeamAbility;
 import newhorizon.expand.units.maw.AutoWeapon;
 import newhorizon.expand.units.maw.HoldIcbmStance;
+import newhorizon.expand.units.maw.HoleShellBulletType;
+import newhorizon.expand.units.maw.MawHoleBulletType;
 import newhorizon.expand.units.maw.MawFx;
 import newhorizon.expand.units.maw.PlatingAbility;
 import newhorizon.expand.units.maw.RampWeapon;
@@ -40,6 +42,10 @@ public class MawUnits{
 	public static NHUnitType abyssalMaw;
 	/** The Hold ICBMs button: a Maw under orders keeps its intercontinental missiles to itself while it is on. */
 	public static HoldIcbmStance holdIcbm;
+	/** The intercontinental missile the cannon used to fire. Kept, but no weapon carries it now; the black hole cannon took its place. */
+	public static BulletType icbmShot;
+	/** The black hole and the shell that carries it. */
+	public static BulletType blackHole, holeShell;
 
 	public static void load(){
 		holdIcbm = new HoldIcbmStance();
@@ -52,7 +58,7 @@ public class MawUnits{
 
 		//Intercontinental: three heavy homing missiles, a long way. Slow, so they can be shot down or dodged,
 		//but whatever they hit pays in full: a shield takes the whole blast, not only the 700 of the impact.
-		BulletType icbm = new MissileBulletType(3f, 700f, NewHorizon.name("maw-icbm-shot")){{
+		BulletType icbm = icbmShot = new MissileBulletType(3f, 700f, NewHorizon.name("maw-icbm-shot")){{
 			lifetime = 363f;
 			width = 24f;
 			height = 64f;
@@ -70,6 +76,36 @@ public class MawUnits{
 			collidesAir = false;
 			hitEffect = despawnEffect = MawFx.icbmBlast;
 			hitShake = despawnShake = 10f;
+			hitSound = despawnSound = Sounds.explosion;
+			shootEffect = Fx.shootBig;
+			smokeEffect = Fx.shootBigSmoke;
+		}};
+
+		//The black hole cannon: a slow shell that does no damage. Where it hits or ends it lets go of a black hole that drifts to the nearest enemy
+		//unit (or stays put when there is none), drags enemy units in, hurts every unit and block it reaches once a second, then goes off.
+		Color holeC = Color.valueOf("c58bff");
+		blackHole = new MawHoleBulletType(){{
+			radius = 320f;
+			seekRange = 800f;
+			unitPulse = 450f;
+			blockPulse = 600f;
+			blastRadius = 300f;
+			blastDamage = 5000f;
+			lifetime = 60f * 10f;
+		}};
+		holeShell = new HoleShellBulletType(3f, NewHorizon.name("maw-hole-shot")){{
+			hole = blackHole;
+			lifetime = 363f;
+			width = 26f;
+			height = 52f;
+			homingPower = 0.05f;
+			homingRange = 280f;
+			trailLength = 38;
+			trailWidth = 5f;
+			trailColor = Color.valueOf("8a4bff");
+			backColor = lightColor = hitColor = holeC;
+			frontColor = Color.white;
+			hitEffect = despawnEffect = MawFx.holeBirth;
 			hitSound = despawnSound = Sounds.explosion;
 			shootEffect = Fx.shootBig;
 			smokeEffect = Fx.shootBigSmoke;
@@ -233,8 +269,8 @@ public class MawUnits{
 			abilities.add(new ShieldRegenFieldAbility(100f, 4000f, 60f, 360f));
 			abilities.add(new OnePerTeamAbility());
 
-			//Extra long range: the intercontinental missiles, three at a time, one salvo every fifteen seconds.
-			//The Hold ICBMs button keeps them quiet for a Maw under orders. They are the one weapon a pilot still aims and fires
+			//Extra long range: the black hole cannon (the old intercontinental missile mount), three shells at a time, one salvo every fifteen seconds.
+			//The Hold ICBMs button (now: hold the black hole cannon) keeps it quiet for a Maw under orders. They are the one weapon a pilot still aims and fires
 			//by hand: every other gun, pod and turret aims itself while the Maw is flown.
 			weapons.add(new StanceWeapon(NewHorizon.name("maw-icbm")){{
 				holdStance = holdIcbm;
@@ -250,7 +286,7 @@ public class MawUnits{
 				inaccuracy = 2f;
 				shootSound = Sounds.shootMissileLarge;
 				shoot = new ShootSpread(3, 7f){{ shotDelay = 12f; }};
-				bullet = icbm;
+				bullet = holeShell;
 			}});
 			//Long range: volleys of four artillery shells on the centreline, and missile volleys of twelve from the pods aft.
 			float[] shellY = {22f, -12f};
