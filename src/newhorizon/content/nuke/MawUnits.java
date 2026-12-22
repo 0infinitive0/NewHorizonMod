@@ -85,12 +85,12 @@ public class MawUnits{
 		//unit (or stays put when there is none), drags enemy units in, hurts every unit and block it reaches once a second, then goes off.
 		Color holeC = Color.valueOf("c58bff");
 		blackHole = new MawHoleBulletType(){{
-			radius = 320f;
+			radius = 220f;
 			seekRange = 800f;
-			unitPulse = 450f;
-			blockPulse = 600f;
-			blastRadius = 300f;
-			blastDamage = 5000f;
+			unitPulse = 250f;
+			blockPulse = 350f;
+			blastRadius = 200f;
+			blastDamage = 3000f;
 			lifetime = 60f * 15f;
 		}};
 		holeShell = new HoleShellBulletType(3f, NewHorizon.name("maw-hole-shot")){{
