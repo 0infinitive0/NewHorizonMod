@@ -33,6 +33,8 @@ public class MawHoleBulletType extends BulletType{
 	public float pullEdge = 0.04f, pullCenter = 0.8f;
 	/** Damage once a second to every enemy unit and every enemy block in the reach. */
 	public float unitPulse = 450f, blockPulse = 600f;
+	/** The inner circle, as a share of the reach, and what a unit or block in it takes from a pulse (times). */
+	public float innerFraction = 0.35f, innerMult = 2f;
 	/** The blast at the end. */
 	public float blastRadius = 300f, blastDamage = 5000f;
 	public Color ring1 = Color.valueOf("c58bff"), ring2 = Color.valueOf("5a2fd0"), glowColor = Color.valueOf("8a4bff"), holeColor = Color.valueOf("05020c"), edgeColor = Color.valueOf("e3c8ff");
@@ -96,10 +98,13 @@ public class MawHoleBulletType extends BulletType{
 	private void pulse(Bullet b, float r){
 		Units.nearbyEnemies(b.team, b.x - r, b.y - r, r * 2f, r * 2f, unit -> {
 			if(unit.dead || unit.dst(b) > r + unit.hitSize / 2f) return;
-			unit.damage(unitPulse * b.damageMultiplier());
+			boolean inner = unit.dst(b) - unit.hitSize / 2f <= r * innerFraction;
+			unit.damage(unitPulse * (inner ? innerMult : 1f) * b.damageMultiplier());
 		});
 		Vars.indexer.allBuildings(b.x, b.y, r, build -> {
-			if(build.team != b.team && build.isValid()) build.damage(b.team, blockPulse * b.damageMultiplier());
+			if(build.team == b.team || !build.isValid()) return;
+			boolean inner = build.dst(b) - build.block.size * 4f <= r * innerFraction;
+			build.damage(b.team, blockPulse * (inner ? innerMult : 1f) * b.damageMultiplier());
 		});
 		MawFx.holePulse.at(b.x, b.y, r, ring1);
 	}
@@ -131,6 +136,10 @@ public class MawHoleBulletType extends BulletType{
 			Lines.arc(b.x, b.y, rr, 0.6f, spin);
 			Lines.arc(b.x, b.y, rr, 0.3f, spin + 180f);
 		}
+		//the inner circle, where everything takes double
+		Draw.color(ring1, 0.35f);
+		Lines.stroke(1.4f);
+		Lines.dashCircle(b.x, b.y, r * innerFraction);
 		Draw.color(glowColor, 0.28f);
 		Fill.circle(b.x, b.y, core * 1.9f);
 		Draw.color(holeColor);

@@ -88,7 +88,9 @@ public class MawUnits{
 			radius = 220f;
 			seekRange = 800f;
 			unitPulse = 250f;
-			blockPulse = 350f;
+			blockPulse = 150f;
+			innerFraction = 0.35f;
+			innerMult = 2f;
 			blastRadius = 200f;
 			blastDamage = 3000f;
 			lifetime = 60f * 15f;
