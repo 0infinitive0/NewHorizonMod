@@ -272,7 +272,7 @@ public class MawUnits{
 			//Extra long range: the black hole cannon (the old intercontinental missile mount), one shell every ten seconds.
 			//The Hold ICBMs button (now: hold the black hole cannon) keeps it quiet for a Maw under orders. They are the one weapon a pilot still aims and fires
 			//by hand: every other gun, pod and turret aims itself while the Maw is flown.
-			weapons.add(new StanceWeapon(NewHorizon.name("maw-icbm")){{
+			weapons.add(new StanceWeapon(NewHorizon.name("maw-hole-cannon")){{
 				holdStance = holdIcbm;
 				x = 0f;
 				y = 60f;
