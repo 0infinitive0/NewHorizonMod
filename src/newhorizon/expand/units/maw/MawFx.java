@@ -117,6 +117,14 @@ public class MawFx{
 
 	private static final Color holeC = Color.valueOf("c58bff"), holeDark = Color.valueOf("5a2fd0");
 
+	/** The torpedo's wake: a faint puff of foam that is gone quickly. */
+	public static final Effect torpedoWake = new Effect(22f, e -> {
+		Draw.z(Layer.bullet - 1f);
+		Draw.color(e.color, 0.3f * e.fout());
+		Fill.circle(e.x, e.y, 1.2f + 2.4f * e.fin());
+		Draw.reset();
+	});
+
 	/** A black hole opening where the shell hit: a ring falling into a dark point. */
 	public static final Effect holeBirth = new Effect(40f, 400f, e -> {
 		float fin = e.fin(), fout = e.fout();

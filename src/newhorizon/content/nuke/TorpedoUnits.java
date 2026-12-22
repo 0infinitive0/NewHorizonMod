@@ -7,6 +7,7 @@ import mindustry.gen.Sounds;
 import mindustry.type.UnitType;
 import mindustry.type.Weapon;
 import newhorizon.NewHorizon;
+import newhorizon.expand.units.maw.MawFx;
 import newhorizon.expand.units.torpedo.TorpedoBlastBulletType;
 import newhorizon.expand.units.torpedo.TorpedoUnitType;
 
@@ -52,11 +53,11 @@ public class TorpedoUnits{
 			loopSoundVolume = 0.06f;
 
 			abilities.add(new MoveEffectAbility(){{
-				effect = Fx.missileTrailSmoke;
+				effect = MawFx.torpedoWake;
 				rotation = 180f;
 				y = -20f;
 				color = Color.valueOf("bfeaff");
-				interval = 4f;
+				interval = 9f;
 			}});
 
 			weapons.add(new Weapon(){{
