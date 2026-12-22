@@ -31,6 +31,8 @@ public class MawHoleBulletType extends BulletType{
 	public float driftSpeed = 1.4f, driftAccel = 0.05f;
 	/** Pull on a unit at the edge and at the centre, per tick. */
 	public float pullEdge = 0.04f, pullCenter = 0.8f;
+	/** The least a heavy unit's pull is scaled down to (light units are scaled up to 1.5 at most). */
+	public float minMassScale = 0.25f;
 	/** Damage once a second to every enemy unit and every enemy block in the reach. */
 	public float unitPulse = 450f, blockPulse = 600f;
 	/** The inner circle, as a share of the reach, and what a unit or block in it takes from a pulse (times). */
@@ -86,7 +88,7 @@ public class MawHoleBulletType extends BulletType{
 			float t = 1f - Mathf.clamp(dst / r);
 			float force = Mathf.lerp(pullEdge, pullCenter, t * t);
 			//Heavier things are harder to drag in.
-			unit.vel.add(Tmp.v2.set(b).sub(unit).nor().scl(force * Mathf.clamp(300f / unit.mass(), 0.25f, 1.5f) * Time.delta));
+			unit.vel.add(Tmp.v2.set(b).sub(unit).nor().scl(force * Mathf.clamp(300f / unit.mass(), minMassScale, 1.5f) * Time.delta));
 		});
 
 		//Once a second: every enemy unit and block in the reach.
