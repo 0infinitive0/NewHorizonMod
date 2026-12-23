@@ -4356,13 +4356,13 @@ public class NHBlocks{
 		fluxUnloader = new AdaptUnloader("flux-unloader"){{
 			speed = 60f / 360f;
 			health = 120;
-			requirements(Category.effect, BuildVisibility.shown, with(NHItems.presstanium, 40, NHItems.juniorProcessor, 40, NHItems.zeta, 30));
+			requirements(Category.effect, BuildVisibility.shown, with(Items.titanium, 60, Items.silicon, 50, Items.thorium, 30, Items.plastanium, 20));
 		}};
 		
 		phaseUnloader = new AdaptUnloader("phase-unloader"){{
 			speed = 60f / 960f;
 			health = 200;
-			requirements(Category.effect, BuildVisibility.shown, with(NHItems.presstanium, 60, NHItems.seniorProcessor, 30, NHItems.multipleSteel, 40));
+			requirements(Category.effect, BuildVisibility.shown, with(Items.thorium, 80, Items.silicon, 80, Items.phaseFabric, 30, Items.surgeAlloy, 25));
 		}};
 		
 		multiEfficientConveyor = new FloatConveyor("multi-efficient-conveyor"){{
