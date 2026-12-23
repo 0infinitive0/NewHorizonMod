@@ -151,7 +151,11 @@ public class NHTechTree{
 				node(NHBlocks.irdryonVault);
 				node(NHBlocks.multiJunction);
 				node(NHBlocks.multiRouter, () -> {
-					node(NHBlocks.rapidUnloader);
+					node(NHBlocks.rapidUnloader, () -> {
+						node(NHBlocks.fluxUnloader, () -> {
+							node(NHBlocks.phaseUnloader);
+						});
+					});
 				});
 				node(NHBlocks.multiSteelItemBridge);
 				node(NHBlocks.multiConduit, () -> {
