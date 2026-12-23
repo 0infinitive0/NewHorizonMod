@@ -24,7 +24,8 @@ public class TorpedoUnits{
 
 		torpedo = new TorpedoUnitType(NewHorizon.name("torpedo")){{
 			outlineColor = Color.valueOf("14202a");
-			speed = 4f;
+			//Half of this at launch (the AI doubles it while it has an open line to its target).
+			speed = 2f;
 			accel = 0.15f;
 			drag = 0.08f;
 			rotateSpeed = 4f;
