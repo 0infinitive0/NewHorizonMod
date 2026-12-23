@@ -13,7 +13,7 @@ import newhorizon.expand.units.torpedo.TorpedoUnitType;
 
 /**
  * The torpedo: a missile unit that sails on water. It is a unit type only, with nothing yet that launches it. It homes on what is in front of it,
- * goes off on touching it or when its fuel (eight seconds) runs out, and its blast is made for ships: a naval unit takes two and a half times as
+ * goes off on touching it or when its fuel (fourteen seconds) runs out, and its blast is made for ships: a naval unit takes two and a half times as
  * much as anything else, and buildings only a little over half.
  */
 public class TorpedoUnits{
@@ -24,14 +24,14 @@ public class TorpedoUnits{
 
 		torpedo = new TorpedoUnitType(NewHorizon.name("torpedo")){{
 			outlineColor = Color.valueOf("14202a");
-			speed = 3.2f;
-			accel = 0.12f;
+			speed = 4f;
+			accel = 0.15f;
 			drag = 0.08f;
-			rotateSpeed = 3.2f;
-			baseRotateSpeed = 3.2f;
-			lifetime = 60f * 8f;
-			health = 700f;
-			armor = 6f;
+			rotateSpeed = 4f;
+			baseRotateSpeed = 4f;
+			lifetime = 60f * 14f;
+			health = 1600f;
+			armor = 14f;
 			hitSize = 14f;
 			//It looks for ships 800 away, turns on the nearest and goes off when it is within 36 of it.
 			range = 14f;
