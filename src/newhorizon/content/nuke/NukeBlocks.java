@@ -8,6 +8,7 @@ import mindustry.world.blocks.units.UnitFactory;
 import mindustry.world.meta.BuildVisibility;
 import mindustry.world.meta.Env;
 import arc.graphics.Color;
+import newhorizon.expand.block.adapt.AdaptUnloader;
 import newhorizon.expand.block.nuke.DefenseField;
 import newhorizon.expand.block.nuke.InterceptTurret;
 import newhorizon.expand.bullets.nuke.InterceptBulletType;
@@ -19,13 +20,15 @@ import newhorizon.expand.block.nuke.OrbitalLauncher;
 import static mindustry.type.ItemStack.with;
 
 /**
- * The two nuke blocks. Like everything cross-planet in this mod they are made only of items every planet has (silicon, graphite,
+ * The nuke blocks, and the unloaders that go with them. Like everything cross-planet in this mod they are made only of items every planet has (silicon, graphite,
  * thorium and surge alloy), so they can be built anywhere.
  */
 public class NukeBlocks{
 	public static Block nukeBuilder, nukeLauncher, multiNukeLauncher, orbitalLauncher;
 	/** The defences: radar, cloak, decoy beacon, jammer and the turret that takes nukes. */
 	public static Block trackingRadar, longRangeRadar, cloakProjector, decoyBeacon, nukeJammer, nukeInterceptor;
+	/** A copy of the Rapid Unloader made of items every planet has, and the two faster tiers above it. */
+	public static Block nukeRapidUnloader, fluxUnloader, phaseUnloader;
 	/** Laid by cluster nukes; cannot be built by hand. */
 	public static MineBlock mine;
 
@@ -77,6 +80,25 @@ public class NukeBlocks{
 				new UnitFactory.UnitPlan(NukeUnits.carrier, 60f * 60f, with(Items.silicon, 320, Items.graphite, 240, Items.thorium, 160, Items.surgeAlloy, 40))
 			);
 		}
+
+		//120, 360 and 960 items a second.
+		nukeRapidUnloader = new AdaptUnloader("nuke-rapid-unloader"){{
+			requirements(Category.effect, BuildVisibility.shown, with(Items.silicon, 25, Items.graphite, 20, Items.thorium, 10));
+			speed = 60f / 120f;
+			envEnabled = Env.any;
+		}};
+		fluxUnloader = new AdaptUnloader("flux-unloader"){{
+			requirements(Category.effect, BuildVisibility.shown, with(Items.silicon, 60, Items.graphite, 50, Items.thorium, 40));
+			speed = 60f / 360f;
+			health = 120;
+			envEnabled = Env.any;
+		}};
+		phaseUnloader = new AdaptUnloader("phase-unloader"){{
+			requirements(Category.effect, BuildVisibility.shown, with(Items.thorium, 80, Items.silicon, 80, Items.phaseFabric, 30, Items.surgeAlloy, 25));
+			speed = 60f / 960f;
+			health = 200;
+			envEnabled = Env.any;
+		}};
 
 		mine = new MineBlock("nuke-mine"){{
 			requirements(Category.effect, BuildVisibility.hidden, with(Items.silicon, 1));

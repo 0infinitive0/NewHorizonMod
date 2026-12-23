@@ -133,7 +133,7 @@ public class NHBlocks{
 		//walls
 		insulatedWall, setonWall, setonWallLarge, heavyDefenceWall, heavyDefenceWallLarge, heavyDefenceDoor, heavyDefenceDoorLarge, laserWall, ancientLaserWall,
 		//Distributions
-		towardGate, rapidUnloader, fluxUnloader, phaseUnloader, liquidAndItemBridge, remoteRouter, multiArmorConveyor, multiConveyor, multiEfficientConveyor,
+		towardGate, rapidUnloader, liquidAndItemBridge, remoteRouter, multiArmorConveyor, multiConveyor, multiEfficientConveyor,
 		multiJunction, multiRouter, multiConduit, multiSteelItemBridge, multiSteelLiquidBridge,
 		//Drills
 		largeWaterExtractor, //beamDrill,
@@ -4350,19 +4350,6 @@ public class NHBlocks{
 			speed = 0.5f;
 			requirements(Category.effect, BuildVisibility.shown, with(NHItems.presstanium, 20, Items.lead, 15, NHItems.juniorProcessor, 25));
 //			//NHTechTree.add(Blocks.unloader, this);
-		}};
-		
-		//Two tiers above the Rapid Unloader (120 items a second): 360 and 960.
-		fluxUnloader = new AdaptUnloader("flux-unloader"){{
-			speed = 60f / 360f;
-			health = 120;
-			requirements(Category.effect, BuildVisibility.shown, with(Items.titanium, 60, Items.silicon, 50, Items.thorium, 30, Items.plastanium, 20));
-		}};
-		
-		phaseUnloader = new AdaptUnloader("phase-unloader"){{
-			speed = 60f / 960f;
-			health = 200;
-			requirements(Category.effect, BuildVisibility.shown, with(Items.thorium, 80, Items.silicon, 80, Items.phaseFabric, 30, Items.surgeAlloy, 25));
 		}};
 		
 		multiEfficientConveyor = new FloatConveyor("multi-efficient-conveyor"){{

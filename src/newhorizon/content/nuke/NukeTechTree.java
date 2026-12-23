@@ -42,6 +42,8 @@ public class NukeTechTree{
 	}
 
 	private static void fill(TechNode builder){
+		TechNode unloader = child(builder, NukeBlocks.nukeRapidUnloader);
+		child(child(unloader, NukeBlocks.fluxUnloader), NukeBlocks.phaseUnloader);
 		TechNode launcher = child(builder, NukeBlocks.nukeLauncher);
 		child(launcher, NukeBlocks.multiNukeLauncher);
 		TechNode orbital = child(launcher, NukeBlocks.orbitalLauncher);
