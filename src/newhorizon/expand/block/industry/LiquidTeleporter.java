@@ -18,12 +18,10 @@ import newhorizon.expand.block.chronos.ChannelBlock;
  * the conduits and tanks next to it. An input never puts anything out and an output never takes anything in from its neighbours. One
  * liquid at a time, as in any block: an output that already holds another liquid is not sent a different one.
  *
- * <p>Liquid that comes in from a neighbour is held in a staging buffer and sent on from there, up to {@link #transfer} a tick.
+ * <p>Nothing is metered: what comes in is sent the moment it arrives, and an output fills every neighbor that takes it as far as it has room.
+ * What no output can take yet waits in a staging buffer.
  */
 public class LiquidTeleporter extends ChannelBlock{
-	/** Most liquid sent through in a tick (1,200 units a second). */
-	public float transfer = 20f;
-
 	public LiquidTeleporter(String name){
 		super(name);
 		hasLiquids = true;
@@ -94,6 +92,46 @@ public class LiquidTeleporter extends ChannelBlock{
 			stageLiquid = liquid;
 			stage += take;
 			if(amount > take) super.handleLiquid(source, liquid, amount - take);
+			send();
+		}
+
+		/** Sends the staged liquid to the outputs, filling one after another until it is gone or none has room. */
+		protected void send(){
+			if(output || efficiency <= 0.01f) return;
+			while(stage > 0.001f && stageLiquid != null){
+				LiquidTeleporterBuild target = route(stageLiquid, stage);
+				if(target == null) return;
+				float move = Math.min(stage, target.block.liquidCapacity - target.liquids.currentAmount());
+				if(move <= 0f) return;
+				target.liquids.add(stageLiquid, move);
+				stage -= move;
+				cursor++;
+				target.pour();
+			}
+		}
+
+		/**
+		 * Puts what an output holds into its neighbors, as much as each has room for. The game's own dumping only levels the fill of the two
+		 * blocks, one neighbor a tick, which from a buffer this large is a trickle.
+		 */
+		protected void pour(){
+			if(!output || liquids.currentAmount() <= 0.001f) return;
+			Liquid liquid = liquids.current();
+			int count = proximity.size;
+			//First an even share each, then whatever is left to whoever still has room.
+			float share = count == 0 ? 0f : liquids.get(liquid) / count;
+			for(int pass = 0; pass < 2; pass++){
+				for(int i = 0; i < count && liquids.get(liquid) > 0.001f; i++){
+					Building next = proximity.get((i + cursor) % count);
+					Building to = next.getLiquidDestination(this, liquid);
+					if(to == null || to.team != team || !to.block.hasLiquids || to.liquids == null || !canDumpLiquid(to, liquid) || !to.acceptLiquid(this, liquid)) continue;
+					float move = Math.min(liquids.get(liquid), to.block.liquidCapacity - to.liquids.get(liquid));
+					if(pass == 0) move = Math.min(move, share);
+					if(move <= 0.001f) continue;
+					to.handleLiquid(this, liquid, move);
+					liquids.remove(liquid, move);
+				}
+			}
 		}
 
 		@Override
@@ -111,7 +149,7 @@ public class LiquidTeleporter extends ChannelBlock{
 					liquids.add(stageLiquid, move);
 					stage -= move;
 				}
-				if(liquids.currentAmount() > 0.001f) dumpLiquid(liquids.current());
+				pour();
 			}else{
 				//Whatever was in the output buffer when the mode was changed is staged to be sent.
 				if(liquids.currentAmount() > 0.001f && (stage < 0.01f || stageLiquid == liquids.current())){
@@ -121,18 +159,7 @@ public class LiquidTeleporter extends ChannelBlock{
 					stage += move;
 					liquids.remove(held, move);
 				}
-				if(stage > 0.001f && stageLiquid != null && efficiency > 0.01f){
-					LiquidTeleporterBuild target = route(stageLiquid, stage);
-					if(target != null){
-						float free = target.block.liquidCapacity - target.liquids.currentAmount();
-						float move = Math.min(Math.min(stage, transfer * edelta()), free);
-						if(move > 0f){
-							target.liquids.add(stageLiquid, move);
-							stage -= move;
-							cursor++;
-						}
-					}
-				}
+				send();
 			}
 			if(stage < 0.001f) stage = 0f;
 		}

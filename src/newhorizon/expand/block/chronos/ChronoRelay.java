@@ -48,6 +48,11 @@ public class ChronoRelay extends ChannelBlock{
 			}
 			cursor++;
 			target.items.add(item, 1);
+			sendEffect();
+		}
+
+		/** Shown each time an item is sent on. */
+		protected void sendEffect(){
 			newhorizon.content.chronos.ChronosFx.sparkBurst.at(x, y, channelColor());
 		}
 
