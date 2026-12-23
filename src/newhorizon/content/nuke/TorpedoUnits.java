@@ -30,8 +30,11 @@ public class TorpedoUnits{
 			rotateSpeed = 4f;
 			baseRotateSpeed = 4f;
 			lifetime = 60f * 14f;
-			health = 1600f;
-			armor = 14f;
+			health = 60f;
+			armor = 0f;
+			//Frail, but nothing can target it: turrets and units never pick it, and (a quirk of untargetable units) ordinary bullets and splash pass it by.
+			//Only damage dealt straight to the unit (status effects, pulses, a direct hit's damage call) hurts it, and 60 health does not last against that.
+			targetable = false;
 			hitSize = 14f;
 			//It looks for ships 800 away, turns on the nearest and goes off when it is within 36 of it.
 			range = 14f;
