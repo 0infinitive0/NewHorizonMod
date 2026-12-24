@@ -1,6 +1,12 @@
 package newhorizon.expand.block.industry;
 
 import arc.Core;
+import java.util.Locale;
+import mindustry.ui.Styles;
+import mindustry.gen.Icon;
+import arc.util.Scaling;
+import arc.scene.ui.layout.Table;
+import arc.scene.ui.layout.Scl;
 import arc.graphics.Color;
 import arc.graphics.g2d.Draw;
 import arc.graphics.g2d.Fill;
@@ -81,8 +87,50 @@ public class FusionReactor extends PowerGenerator{
 	@Override
 	public void setStats(){
 		super.setStats();
-		stats.add(modes, Core.bundle.format("stat.nh-fusion-modes.value", (int)powerProduction, (int)(powerProduction * ozoneOutput), (int)(hydrogenUse * 60f), (int)(ozoneUse * 60f),
-			(int)(cryoBoost * 100f - 100f), (int)(cryoUse * 60f), (int)(igniteTicks / 60f), Strings.autoFixed(plasmaOut * 60f, 1), Strings.autoFixed(antiMatterOut * 60f, 1)));
+		//It draws power only to ignite: the plain "power use" line would read as a running cost, so the card below says it instead.
+		stats.remove(Stat.powerUse);
+		stats.add(modes, this::fusionCard);
+	}
+
+	/** The reactor's figures as a stack of panels of one width, each with an icon, in place of one long line that ran off the card. */
+	protected void fusionCard(Table table){
+		float width = Math.min(460f, Core.graphics.getWidth() / Scl.scl() - 80f);
+		table.row();
+		table.table(list -> {
+			list.left();
+			panel(list, width, Liquids.hydrogen.uiIcon, Liquids.hydrogen.localizedName,
+				Core.bundle.format("stat.nh-fusion-output", amount(powerProduction * 60f)), Core.bundle.format("stat.nh-fusion-burns", amount(hydrogenUse * 60f)));
+			panel(list, width, Liquids.ozone.uiIcon, Liquids.ozone.localizedName,
+				Core.bundle.format("stat.nh-fusion-output", amount(powerProduction * ozoneOutput * 60f)), Core.bundle.format("stat.nh-fusion-burns", amount(ozoneUse * 60f)));
+			panel(list, width, Liquids.cryofluid.uiIcon, Liquids.cryofluid.localizedName + " " + Core.bundle.get("stat.nh-fusion-optional"),
+				Core.bundle.format("stat.nh-fusion-boost", amount(cryoBoost * 100f - 100f)), Core.bundle.format("stat.nh-fusion-burns", amount(cryoUse * 60f)));
+			panel(list, width, Icon.power.getRegion(), Core.bundle.get("stat.nh-fusion-ignite"),
+				Core.bundle.format("stat.nh-fusion-ignite.cost", amount(powerProduction * 60f), amount(igniteTicks / 60f)),
+				Core.bundle.format("stat.nh-fusion-ignite.total", amount(powerProduction * igniteTicks)));
+			panel(list, width, IndustryLiquids.plasma.uiIcon, IndustryLiquids.plasma.localizedName,
+				Core.bundle.format("stat.nh-fusion-makes", amount(plasmaOut * 60f)), Core.bundle.get("stat.nh-fusion-left"));
+			panel(list, width, IndustryLiquids.antiMatter.uiIcon, IndustryLiquids.antiMatter.localizedName,
+				Core.bundle.format("stat.nh-fusion-makes", amount(antiMatterOut * 60f)), Core.bundle.get("stat.nh-fusion-right"));
+		}).left();
+	}
+
+	/** One panel: the icon, the name, the main figure and a quieter line under it. Both lines wrap inside the panel. */
+	private static void panel(Table list, float width, TextureRegion icon, String name, String main, String detail){
+		list.table(Styles.grayPanel, p -> {
+			p.left().margin(8f);
+			p.image(icon).size(32f).scaling(Scaling.fit).padRight(10f).top();
+			p.table(text -> {
+				text.left().defaults().left().growX();
+				text.add(name).color(Pal.accent).wrap().row();
+				text.add(main).wrap().row();
+				text.add(detail).color(Color.lightGray).wrap();
+			}).growX();
+		}).width(width).padBottom(4f).row();
+	}
+
+	/** A figure with thousands separators, and a decimal only where there is one. */
+	private static String amount(float value){
+		return Math.abs(value - Math.round(value)) < 0.05f ? String.format(Locale.US, "%,d", Math.round(value)) : Strings.autoFixed(value, 1);
 	}
 
 	@Override
