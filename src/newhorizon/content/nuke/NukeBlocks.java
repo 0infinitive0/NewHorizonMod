@@ -100,6 +100,13 @@ public class NukeBlocks{
 			envEnabled = Env.any;
 		}};
 
+		//The Phalanx walks out of the Ground Factory.
+		if(mindustry.content.Blocks.groundFactory instanceof UnitFactory){
+			((UnitFactory)mindustry.content.Blocks.groundFactory).plans.add(
+				new UnitFactory.UnitPlan(PhalanxUnits.phalanx, 60f * 45f, with(Items.silicon, 160, Items.graphite, 120, Items.thorium, 60))
+			);
+		}
+
 		mine = new MineBlock("nuke-mine"){{
 			requirements(Category.effect, BuildVisibility.hidden, with(Items.silicon, 1));
 			health = 40;

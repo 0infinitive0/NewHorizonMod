@@ -23,6 +23,7 @@ public class NukeContent{
 		MawUnits.load();
 		newhorizon.expand.units.gravity.GravityFieldAbility.hook();
 		ModularUnits.load();
+		PhalanxUnits.load();
 		NukeBlocks.load();
 		StealthUnits.load();
 		OmniBlocks.load();

@@ -9,6 +9,9 @@ import mindustry.type.Weapon;
  * Under a Command AI or any other controller it behaves like an ordinary weapon.
  */
 public class AutoWeapon extends Weapon{
+	/** Whether it picks its own targets while a player flies the unit; off, the player aims and fires it. */
+	public boolean autoWhenPiloted = true;
+
 	public AutoWeapon(String name){
 		super(name);
 		targetInterval = 8f;
@@ -17,7 +20,7 @@ public class AutoWeapon extends Weapon{
 
 	@Override
 	public void update(Unit unit, WeaponMount mount){
-		boolean auto = unit.isPlayer();
+		boolean auto = autoWhenPiloted && unit.isPlayer();
 		//The base class runs its own targeting only for a weapon that is not controllable and auto-targets.
 		if(auto){
 			controllable = false;

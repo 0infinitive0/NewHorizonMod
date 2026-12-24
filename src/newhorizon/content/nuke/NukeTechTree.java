@@ -42,6 +42,7 @@ public class NukeTechTree{
 	}
 
 	private static void fill(TechNode builder){
+		child(builder, PhalanxUnits.phalanx);
 		TechNode unloader = child(builder, NukeBlocks.nukeRapidUnloader);
 		child(child(unloader, NukeBlocks.fluxUnloader), NukeBlocks.phaseUnloader);
 		TechNode launcher = child(builder, NukeBlocks.nukeLauncher);
