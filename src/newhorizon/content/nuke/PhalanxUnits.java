@@ -71,9 +71,9 @@ public class PhalanxUnits{
 				//Firing braces it: slow to walk and to turn until half a second after the last shot.
 				shootStatus = braced;
 				shootStatusDuration = 30f;
-				bullet = new BasicBulletType(8f, 14f){{
+				bullet = new BasicBulletType(16f, 14f){{
 					//176 out.
-					lifetime = 22f;
+					lifetime = 11f;
 					width = 7f;
 					height = 13f;
 					shrinkY = 0f;
