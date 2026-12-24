@@ -6,6 +6,7 @@ import mindustry.entities.abilities.ShieldArcAbility;
 import mindustry.entities.bullet.BasicBulletType;
 import mindustry.gen.MechUnit;
 import mindustry.gen.Sounds;
+import mindustry.type.StatusEffect;
 import mindustry.type.UnitType;
 import newhorizon.NewHorizon;
 import newhorizon.expand.units.maw.RampWeapon;
@@ -13,11 +14,19 @@ import newhorizon.expand.units.maw.RampWeapon;
 /**
  * The Phalanx: a walker with a pair of machine guns that spin up while they keep firing, and a shield projector that holds an arc of shield
  * in front of it. It faces what it shoots at, so the shield is between it and its target; its sides and back are bare.
+ * While the guns fire it braces: it walks and turns far slower, which is the other way to get round the shield.
  */
 public class PhalanxUnits{
 	public static UnitType phalanx;
+	/** On the Phalanx while its guns fire: it walks and turns at this share of its normal rate. */
+	public static StatusEffect braced;
 
 	public static void load(){
+		braced = new StatusEffect(NewHorizon.name("phalanx-braced")){{
+			speedMultiplier = 0.4f;
+			color = Color.valueOf("ffb04a");
+		}};
+
 		phalanx = new UnitType(NewHorizon.name("phalanx")){{
 			constructor = MechUnit::create;
 			speed = 0.55f;
@@ -59,6 +68,9 @@ public class PhalanxUnits{
 				inaccuracy = 3f;
 				shootCone = 25f;
 				shootSound = Sounds.shoot;
+				//Firing braces it: slow to walk and to turn until half a second after the last shot.
+				shootStatus = braced;
+				shootStatusDuration = 30f;
 				bullet = new BasicBulletType(8f, 14f){{
 					//176 out.
 					lifetime = 22f;
