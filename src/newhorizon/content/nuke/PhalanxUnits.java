@@ -50,7 +50,7 @@ public class PhalanxUnits{
 				whenShooting = false;
 			}});
 
-			//Twin guns, one each side. Each fires 3 shots a second, rising to 30 over three seconds of fire: 60 a second from the pair.
+			//Twin guns, one each side. Each fires 3 shots a second, rising to 15 over three seconds of fire: 30 a second from the pair.
 			weapons.add(new RampWeapon(NewHorizon.name("phalanx-gun")){{
 				autoWhenPiloted = false;
 				x = 11.5f;
@@ -60,7 +60,7 @@ public class PhalanxUnits{
 				rotate = false;
 				//a mirrored pair doubles this: each gun starts at 3 shots a second
 				reload = 10f;
-				rampSpeed = 10f;
+				rampSpeed = 5f;
 				linearWarmup = true;
 				shootWarmupSpeed = 1f / 180f;
 				shootY = 9f;
