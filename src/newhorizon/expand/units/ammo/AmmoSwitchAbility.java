@@ -7,6 +7,7 @@ import arc.util.Nullable;
 import mindustry.Vars;
 import mindustry.ai.types.CommandAI;
 import mindustry.entities.abilities.Ability;
+import mindustry.entities.units.WeaponMount;
 import mindustry.gen.Unit;
 import mindustry.ui.Bar;
 
@@ -20,6 +21,8 @@ public class AmmoSwitchAbility extends Ability{
 	public Seq<Ammo> types;
 	/** Whether a pilot had the unit last, so that its buttons need to be brought in line with the pilot's choice. */
 	protected boolean piloted;
+	/** The kind the guns were last seen with, or -1 before the first look. */
+	protected int loaded = -1;
 
 	public AmmoSwitchAbility(Ammo... types){
 		this.types = Seq.with(types);
@@ -50,7 +53,19 @@ public class AmmoSwitchAbility extends Ability{
 	@Override
 	public void update(Unit unit){
 		//Other players' games are told the loaded kind along with the unit.
-		if(Vars.net.client()) return;
+		if(!Vars.net.client()) choose(unit);
+		//A change of ammunition lets the guns run down: they spin up again from the start. Every game works this out for itself.
+		int now = index();
+		if(loaded != -1 && now != loaded){
+			for(WeaponMount mount : unit.mounts){
+				if(mount.weapon instanceof AmmoWeapon) mount.warmup = 0f;
+			}
+		}
+		loaded = now;
+	}
+
+	/** Takes the choice from the command buttons, or brings them in line with a pilot's. */
+	protected void choose(Unit unit){
 		if(unit.isPlayer()){
 			piloted = true;
 			return;
