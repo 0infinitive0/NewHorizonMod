@@ -28,7 +28,7 @@ public class PhalanxUnits{
 	public static UnitType phalanx;
 	/** On the Phalanx while its guns fire: it walks and turns at this share of its normal rate. */
 	public static StatusEffect braced;
-	/** What its guns can be loaded with, the standard rounds first. All of them reach as far (176). */
+	/** What its guns can be loaded with, the standard rounds first. All of them fly as far (256), and it opens fire at 176. */
 	public static Ammo[] ammo;
 
 	public static void load(){
@@ -70,6 +70,13 @@ public class PhalanxUnits{
 			new Ammo("shock", new PhalanxRound(9f, "b48cff"){{
 				status = StatusEffects.electrified;
 				statusDuration = 60f;
+			}}),
+			//Shoves units back along the line of fire. The push is shared out over a unit's size: heavy ones barely give way.
+			new Ammo("concussion", new PhalanxRound(5f, "8dff7a"){{
+				knockback = 2.2f;
+				impact = true;
+				width = 10f;
+				height = 11f;
 			}})
 		};
 		for(int i = 1; i < ammo.length; i++) ammo[i].stance = new AmmoStance(ammo[i]);
@@ -140,11 +147,13 @@ public class PhalanxUnits{
 		};
 	}
 
-	/** A round from the Phalanx's guns: fast, gone at 176. */
+	/** A round from the Phalanx's guns: fast, gone at 256. The unit still picks its fights at 176. */
 	private static class PhalanxRound extends BasicBulletType{
 		PhalanxRound(float damage, String color){
 			super(16f, damage);
-			lifetime = 11f;
+			//The bullet flies 256, but the range the unit goes by stays 176: it opens fire no sooner than before.
+			lifetime = 16f;
+			rangeOverride = 176f;
 			width = 7f;
 			height = 13f;
 			shrinkY = 0f;
