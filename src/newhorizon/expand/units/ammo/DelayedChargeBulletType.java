@@ -2,7 +2,6 @@ package newhorizon.expand.units.ammo;
 
 import arc.graphics.g2d.Draw;
 import arc.graphics.g2d.Fill;
-import arc.math.Mathf;
 import arc.util.Nullable;
 import arc.util.Tmp;
 import mindustry.content.Fx;
@@ -64,16 +63,11 @@ public class DelayedChargeBulletType extends BulletType{
 		}
 	}
 
-	/** A light that blinks faster as the time runs out. */
+	/** Just a dot: dozens of these can be waiting at once. */
 	@Override
 	public void draw(Bullet b){
-		boolean lit = Mathf.sin(b.fin() * b.fin() * 90f) > 0f;
 		Draw.color(hitColor);
-		Fill.circle(b.x, b.y, lit ? 1.9f : 1.2f);
-		if(lit){
-			Draw.color(arc.graphics.Color.white);
-			Fill.circle(b.x, b.y, 0.8f);
-		}
+		Fill.circle(b.x, b.y, 1f);
 		Draw.reset();
 	}
 }
