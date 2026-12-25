@@ -24,6 +24,9 @@ public class IndustryLiquids{
 			viscosity = 0.1f;
 			effect = StatusEffects.melting;
 			lightColor = Color.valueOf("ff9be0");
+			//No reactions inside pipes. Being both hot and flammable, plasma otherwise counts as a dangerous mix with the plasma in the next
+			//pipe of a backed-up line, and damages both. It still burns as a puddle if it leaks.
+			blockReactive = false;
 		}};
 
 		antiMatter = new AntiMatterLiquid("anti-matter", Color.valueOf("b9f4ff")){{
