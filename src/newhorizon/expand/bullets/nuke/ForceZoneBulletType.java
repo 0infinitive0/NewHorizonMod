@@ -1,5 +1,6 @@
 package newhorizon.expand.bullets.nuke;
 
+import newhorizon.expand.units.ammo.LightenedStatus;
 import arc.func.Cons;
 import arc.graphics.Color;
 import arc.graphics.g2d.Draw;
@@ -69,7 +70,7 @@ public class ForceZoneBulletType extends BulletType{
 			float sign = Math.signum(center);
 			float force = Mathf.lerp(Math.abs(edge), Math.abs(center), t * t) * sign;
 			//Heavier things are harder to move.
-			float mass = Mathf.clamp(300f / unit.mass(), 0.25f, 1.5f);
+			float mass = Mathf.clamp(300f / LightenedStatus.massOf(unit), 0.25f, 1.5f);
 			Tmp.v1.set(b).sub(unit);
 			if(Tmp.v1.isZero(0.5f)) return;
 			unit.vel.add(Tmp.v1.nor().scl(force * mass));

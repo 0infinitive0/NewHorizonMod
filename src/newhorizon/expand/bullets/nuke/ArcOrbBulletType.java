@@ -1,5 +1,6 @@
 package newhorizon.expand.bullets.nuke;
 
+import newhorizon.expand.units.ammo.LightenedStatus;
 import arc.graphics.Color;
 import arc.graphics.g2d.Draw;
 import arc.graphics.g2d.Fill;
@@ -105,7 +106,7 @@ public class ArcOrbBulletType extends BulletType{
 	protected void drag(Bullet b, float force){
 		Units.nearby(b.x - radius, b.y - radius, radius * 2f, radius * 2f, unit -> {
 			if(unit.dead() || !unit.within(b, radius + unit.hitSize / 2f)) return;
-			float mass = Mathf.clamp(300f / unit.mass(), 0.25f, 1.5f);
+			float mass = Mathf.clamp(300f / LightenedStatus.massOf(unit), 0.25f, 1.5f);
 			Tmp.v1.set(b).sub(unit);
 			if(Tmp.v1.isZero(0.5f)) return;
 			unit.vel.add(Tmp.v1.nor().scl(force * mass * Time.delta));

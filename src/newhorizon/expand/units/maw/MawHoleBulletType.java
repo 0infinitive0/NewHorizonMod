@@ -1,5 +1,6 @@
 package newhorizon.expand.units.maw;
 
+import newhorizon.expand.units.ammo.LightenedStatus;
 import arc.graphics.Color;
 import arc.graphics.g2d.Draw;
 import arc.graphics.g2d.Fill;
@@ -88,7 +89,7 @@ public class MawHoleBulletType extends BulletType{
 			float t = 1f - Mathf.clamp(dst / r);
 			float force = Mathf.lerp(pullEdge, pullCenter, t * t);
 			//Heavier things are harder to drag in.
-			unit.vel.add(Tmp.v2.set(b).sub(unit).nor().scl(force * Mathf.clamp(300f / unit.mass(), minMassScale, 1.5f) * Time.delta));
+			unit.vel.add(Tmp.v2.set(b).sub(unit).nor().scl(force * Mathf.clamp(300f / LightenedStatus.massOf(unit), minMassScale, 1.5f) * Time.delta));
 		});
 
 		//Once a second: every enemy unit and block in the reach.

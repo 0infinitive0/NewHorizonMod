@@ -1,5 +1,6 @@
 package newhorizon.expand.units.maw;
 
+import newhorizon.expand.units.ammo.LightenedStatus;
 import arc.Core;
 import arc.graphics.Color;
 import arc.graphics.g2d.Draw;
@@ -38,7 +39,7 @@ public class WhirlpoolAbility extends Ability{
 			float t = 1f - Mathf.clamp(dst / r);
 
 			//In, and round: heavy things are harder to move, as in the other force fields.
-			float mass = Mathf.clamp(300f / u.mass(), 0.25f, 1.5f);
+			float mass = Mathf.clamp(300f / LightenedStatus.massOf(u), 0.25f, 1.5f);
 			Tmp.v1.set(unit.x - u.x, unit.y - u.y);
 			if(Tmp.v1.isZero(0.5f)) return;
 			Tmp.v1.nor();

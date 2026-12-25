@@ -17,6 +17,7 @@ import newhorizon.expand.units.ammo.Ammo;
 import newhorizon.expand.units.ammo.AmmoStance;
 import newhorizon.expand.units.ammo.AmmoSwitchAbility;
 import newhorizon.expand.units.ammo.AmmoWeapon;
+import newhorizon.expand.units.ammo.LightenedStatus;
 
 /**
  * The Phalanx: a walker with a pair of machine guns that spin up while they keep firing, and a shield projector that holds an arc of shield
@@ -28,6 +29,8 @@ public class PhalanxUnits{
 	public static UnitType phalanx;
 	/** On the Phalanx while its guns fire: it walks and turns at this share of its normal rate. */
 	public static StatusEffect braced;
+	/** Stacked on what the antigrav rounds hit: less weight, so pushes throw it further. */
+	public static LightenedStatus lightened;
 	/** What its guns can be loaded with, the standard rounds first. All of them fly as far (256), and it opens fire at 176. */
 	public static Ammo[] ammo;
 
@@ -35,6 +38,10 @@ public class PhalanxUnits{
 		braced = new StatusEffect(NewHorizon.name("phalanx-braced")){{
 			speedMultiplier = 0.4f;
 			color = Color.valueOf("ffb04a");
+		}};
+
+		lightened = new LightenedStatus(NewHorizon.name("lightened")){{
+			color = Color.valueOf("ff8ad8");
 		}};
 
 		Effect blast = new Effect(10f, e -> {
@@ -77,6 +84,13 @@ public class PhalanxUnits{
 				impact = true;
 				width = 10f;
 				height = 11f;
+			}}),
+			//Takes the weight off what it hits, a stack a hit for 5 seconds; a light push of its own so the loss shows.
+			new Ammo("antigrav", new PhalanxRound(6f, "ff8ad8"){{
+				status = lightened;
+				statusDuration = 60f * 5f;
+				knockback = 0.3f;
+				impact = true;
 			}})
 		};
 		for(int i = 1; i < ammo.length; i++) ammo[i].stance = new AmmoStance(ammo[i]);

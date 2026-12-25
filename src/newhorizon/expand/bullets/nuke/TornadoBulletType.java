@@ -1,5 +1,6 @@
 package newhorizon.expand.bullets.nuke;
 
+import newhorizon.expand.units.ammo.LightenedStatus;
 import arc.graphics.Color;
 import arc.graphics.g2d.Draw;
 import arc.graphics.g2d.Fill;
@@ -173,7 +174,7 @@ public class TornadoBulletType extends BulletType implements newhorizon.expand.b
 		if(s.thrown.get(u.id, 0f) > Time.time) return;
 
 		if(u.hitSize > maxCarrySize){
-			float mass = Mathf.clamp(300f / u.mass(), 0.25f, 1.5f);
+			float mass = Mathf.clamp(300f / LightenedStatus.massOf(u), 0.25f, 1.5f);
 			Tmp.v1.set(b).sub(u);
 			if(!Tmp.v1.isZero(1f)) u.vel.add(Tmp.v1.nor().scl(0.35f * mass));
 			return;
@@ -201,7 +202,7 @@ public class TornadoBulletType extends BulletType implements newhorizon.expand.b
 				c.angle = b.angleTo(u);
 				c.radius = Math.max(dst, orbit);
 			}else{
-				Tmp.v1.set(b).sub(u).limit(pullSpeed * Mathf.clamp(300f / u.mass(), 0.5f, 1.5f));
+				Tmp.v1.set(b).sub(u).limit(pullSpeed * Mathf.clamp(300f / LightenedStatus.massOf(u), 0.5f, 1.5f));
 				u.vel.set(Tmp.v1);
 			}
 		}

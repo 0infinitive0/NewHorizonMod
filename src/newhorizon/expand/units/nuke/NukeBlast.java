@@ -1,5 +1,6 @@
 package newhorizon.expand.units.nuke;
 
+import newhorizon.expand.units.ammo.LightenedStatus;
 import arc.graphics.Color;
 import arc.math.Mathf;
 import arc.math.geom.Geometry;
@@ -74,7 +75,7 @@ public class NukeBlast{
 			if(u.isGrounded()) amount = Math.max(0f, amount - absorbed(x, y, u.x, u.y));
 			if(amount > 0f) u.damage(amount);
 			//The same shove the base game's explosions give.
-			Tmp.v3.set(u.x - x, u.y - y).setLength(Math.max(0f, 1f - dst / radius) * 2f / u.mass());
+			Tmp.v3.set(u.x - x, u.y - y).setLength(Math.max(0f, 1f - dst / radius) * 2f / LightenedStatus.massOf(u));
 			u.vel.add(Tmp.v3);
 		});
 	}

@@ -1,5 +1,6 @@
 package newhorizon.expand.units.ablility;
 
+import newhorizon.expand.units.ammo.LightenedStatus;
 import arc.Core;
 import arc.graphics.Color;
 import arc.graphics.g2d.Draw;
@@ -135,7 +136,7 @@ public class RamAuraAbility extends Ability{
 
 	/** Starts a push on a unit (it replaces one that is still going on, so they do not add up). */
 	protected void kick(Unit rammer, Unit target, float f){
-		float total = knockback * f * Mathf.clamp(rammer.mass() / Math.max(1f, target.mass()), minKickMass, 1f);
+		float total = knockback * f * Mathf.clamp(rammer.mass() / Math.max(1f, LightenedStatus.massOf(target)), minKickMass, 1f);
 		if(total <= 0f) return;
 		kicks.removeAll(k -> k.unit == target);
 		Tmp.v1.set(target.x - rammer.x, target.y - rammer.y);

@@ -1,5 +1,6 @@
 package newhorizon.expand.units.maw;
 
+import newhorizon.expand.units.ammo.LightenedStatus;
 import arc.Core;
 import arc.graphics.Color;
 import arc.math.Mathf;
@@ -59,7 +60,7 @@ public class WaveBurstAbility extends Ability{
 			u.damage(damage * f * (u.type.naval ? navalMult : 1f));
 			Tmp.v1.set(u.x - unit.x, u.y - unit.y);
 			if(Tmp.v1.isZero(0.5f)) Tmp.v1.set(1f, 0f);
-			Tmp.v1.nor().scl(knock * f * Mathf.clamp(300f / u.mass(), 0.25f, 1.5f));
+			Tmp.v1.nor().scl(knock * f * Mathf.clamp(300f / LightenedStatus.massOf(u), 0.25f, 1.5f));
 			u.vel.add(Tmp.v1);
 		});
 		Vars.indexer.eachBlock(null, unit.x, unit.y, radius, b -> b.team != team && b.team != Team.derelict, b -> {
