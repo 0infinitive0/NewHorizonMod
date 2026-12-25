@@ -7,8 +7,8 @@ import mindustry.gen.Unit;
 
 /** Overload: a stacking shock. Each stack slows a unit's movement and reload a little more. */
 public class OverloadStatus extends StackingStatus{
-	/** Share of speed and of fire rate each stack takes: 50 stacks leave a fifth of both. */
-	public float slowPerStack = 0.016f;
+	/** Share of speed and of fire rate each stack takes: 50 stacks leave nothing of either. */
+	public float slowPerStack = 0.02f;
 
 	public OverloadStatus(String name){
 		super(name);
@@ -21,7 +21,7 @@ public class OverloadStatus extends StackingStatus{
 		super.update(unit, entry);
 		if(Vars.net.client()) return;
 		int n = count(unit);
-		if(n > 0) entry.speedMultiplier = entry.reloadMultiplier = 1f - slowPerStack * n;
+		if(n > 0) entry.speedMultiplier = entry.reloadMultiplier = Math.max(0f, 1f - slowPerStack * n);
 		//The game reuses entries without clearing them: hand this one back clean on its last tick.
 		if(entry.time <= Time.delta) entry.speedMultiplier = entry.reloadMultiplier = 1f;
 	}
