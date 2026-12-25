@@ -205,6 +205,7 @@ public class NewHorizon extends Mod{
 		Vars.netServer.admins.addChatFilter((player, text) -> text.replace("jvav", "java"));
 
 		NHVars.init();
+		newhorizon.expand.units.ammo.AmmoSwitchUI.init();
 
 
 	}

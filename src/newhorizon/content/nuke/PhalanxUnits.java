@@ -1,7 +1,11 @@
 package newhorizon.content.nuke;
 
 import arc.graphics.Color;
+import arc.graphics.g2d.Lines;
+import arc.graphics.g2d.Draw;
 import mindustry.content.Fx;
+import mindustry.content.StatusEffects;
+import mindustry.entities.Effect;
 import mindustry.entities.abilities.ShieldArcAbility;
 import mindustry.entities.bullet.BasicBulletType;
 import mindustry.gen.MechUnit;
@@ -9,23 +13,71 @@ import mindustry.gen.Sounds;
 import mindustry.type.StatusEffect;
 import mindustry.type.UnitType;
 import newhorizon.NewHorizon;
-import newhorizon.expand.units.maw.RampWeapon;
+import newhorizon.expand.units.ammo.Ammo;
+import newhorizon.expand.units.ammo.AmmoStance;
+import newhorizon.expand.units.ammo.AmmoSwitchAbility;
+import newhorizon.expand.units.ammo.AmmoWeapon;
 
 /**
  * The Phalanx: a walker with a pair of machine guns that spin up while they keep firing, and a shield projector that holds an arc of shield
  * in front of it. It faces what it shoots at, so the shield is between it and its target; its sides and back are bare.
+ * Its guns can be switched between kinds of ammunition ({@link AmmoSwitchAbility}).
  * While the guns fire it braces: it walks and turns far slower, which is the other way to get round the shield.
  */
 public class PhalanxUnits{
 	public static UnitType phalanx;
 	/** On the Phalanx while its guns fire: it walks and turns at this share of its normal rate. */
 	public static StatusEffect braced;
+	/** What its guns can be loaded with, the standard rounds first. All of them reach as far (176). */
+	public static Ammo[] ammo;
 
 	public static void load(){
 		braced = new StatusEffect(NewHorizon.name("phalanx-braced")){{
 			speedMultiplier = 0.4f;
 			color = Color.valueOf("ffb04a");
 		}};
+
+		Effect blast = new Effect(10f, e -> {
+			Draw.color(e.color);
+			Lines.stroke(2f * e.fout());
+			Lines.circle(e.x, e.y, 4f + 16f * e.finpow());
+		});
+		ammo = new Ammo[]{
+			new Ammo("standard", new PhalanxRound(14f, "ffb04a")),
+			//Through armor, and through up to three things in a row.
+			new Ammo("piercing", new PhalanxRound(11f, "8ff0ff"){{
+				pierce = true;
+				pierceBuilding = true;
+				pierceCap = 3;
+				pierceArmor = true;
+			}}),
+			//Less on the one it hits, and the same blast on everything round it.
+			new Ammo("explosive", new PhalanxRound(4f, "ff5a5a"){{
+				splashDamage = 9f;
+				splashDamageRadius = 20f;
+				hitEffect = despawnEffect = blast;
+			}}),
+			//Sets units alight and starts fires among blocks.
+			new Ammo("incendiary", new PhalanxRound(9f, "ffd23f"){{
+				status = StatusEffects.burning;
+				statusDuration = 240f;
+				makeFire = true;
+				incendAmount = 1;
+				incendChance = 0.15f;
+				incendSpread = 4f;
+			}}),
+			//Electrifies: what it hits walks and reloads slower.
+			new Ammo("shock", new PhalanxRound(9f, "b48cff"){{
+				status = StatusEffects.electrified;
+				statusDuration = 60f;
+			}})
+		};
+		for(int i = 1; i < ammo.length; i++) ammo[i].stance = new AmmoStance(ammo[i]);
+		for(int i = 1; i < ammo.length; i++){
+			for(int j = 1; j < ammo.length; j++){
+				if(i != j) ammo[i].stance.incompatibleStances.add(ammo[j].stance);
+			}
+		}
 
 		phalanx = new UnitType(NewHorizon.name("phalanx")){{
 			constructor = MechUnit::create;
@@ -50,8 +102,10 @@ public class PhalanxUnits{
 				whenShooting = false;
 			}});
 
+			abilities.add(new AmmoSwitchAbility(ammo));
+
 			//Twin guns, one each side. Each fires 3 shots a second, rising to 15 over three seconds of fire: 30 a second from the pair.
-			weapons.add(new RampWeapon(NewHorizon.name("phalanx-gun")){{
+			weapons.add(new AmmoWeapon(NewHorizon.name("phalanx-gun")){{
 				autoWhenPiloted = false;
 				x = 11.5f;
 				y = 0f;
@@ -71,21 +125,36 @@ public class PhalanxUnits{
 				//Firing braces it: slow to walk and to turn until half a second after the last shot.
 				shootStatus = braced;
 				shootStatusDuration = 30f;
-				bullet = new BasicBulletType(16f, 14f){{
-					//176 out.
-					lifetime = 11f;
-					width = 7f;
-					height = 13f;
-					shrinkY = 0f;
-					trailLength = 5;
-					trailWidth = 1.4f;
-					backColor = lightColor = hitColor = trailColor = Color.valueOf("ffb04a");
-					frontColor = Color.white;
-					hitEffect = despawnEffect = Fx.hitBulletColor;
-					shootEffect = Fx.shootSmall;
-					smokeEffect = Fx.none;
-				}};
+				bullet = ammo[0].bullet;
 			}});
-		}};
+		}
+
+			//The ammunition buttons go after the ones every ground unit has.
+			@Override
+			public void init(){
+				super.init();
+				for(Ammo a : PhalanxUnits.ammo){
+					if(a.stance != null) stances.add(a.stance);
+				}
+			}
+		};
+	}
+
+	/** A round from the Phalanx's guns: fast, gone at 176. */
+	private static class PhalanxRound extends BasicBulletType{
+		PhalanxRound(float damage, String color){
+			super(16f, damage);
+			lifetime = 11f;
+			width = 7f;
+			height = 13f;
+			shrinkY = 0f;
+			trailLength = 5;
+			trailWidth = 1.4f;
+			backColor = lightColor = hitColor = trailColor = Color.valueOf(color);
+			frontColor = Color.white;
+			hitEffect = despawnEffect = Fx.hitBulletColor;
+			shootEffect = Fx.shootSmall;
+			smokeEffect = Fx.none;
+		}
 	}
 }
