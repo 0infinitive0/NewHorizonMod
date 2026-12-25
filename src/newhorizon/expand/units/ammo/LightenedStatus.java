@@ -27,8 +27,8 @@ import mindustry.type.StatusEffect;
  * shove each other as before.
  */
 public class LightenedStatus extends StatusEffect{
-	/** Weight a stack takes off (a Dagger weighs about 200, a Reign about 2800). */
-	public float weightPerStack = 20f;
+	/** Each stack takes this share of the unit's own weight, and never less than {@link #minPerStack} (a Dagger weighs about 200, a Reign about 2800). */
+	public float shareOfWeight = 0.02f, minPerStack = 20f;
 	public int maxStacks = 50;
 	/** A push never treats a unit as lighter than this share of its own weight: nothing with no weight could be pushed a finite way. */
 	public float minPushShare = 0.2f;
@@ -51,9 +51,14 @@ public class LightenedStatus extends StatusEffect{
 		Events.on(EventType.ResetEvent.class, e -> stacks.clear());
 	}
 
+	/** The weight one stack takes off this unit. */
+	public float perStack(Unit unit){
+		return Math.max(unit.mass() * shareOfWeight, minPerStack);
+	}
+
 	/** The most stacks this unit can carry. */
 	public int cap(Unit unit){
-		return Math.min(maxStacks, Mathf.ceil(unit.mass() / weightPerStack));
+		return Math.min(maxStacks, Mathf.ceil(unit.mass() / perStack(unit) - 0.001f));
 	}
 
 	/** How many stacks the unit has: 0 once the status has run out. */
@@ -74,7 +79,7 @@ public class LightenedStatus extends StatusEffect{
 
 	/** What the unit weighs now, down to nothing. */
 	public float weight(Unit unit){
-		return Math.max(0f, unit.mass() - stacks(unit) * weightPerStack);
+		return Math.max(0f, unit.mass() - stacks(unit) * perStack(unit));
 	}
 
 	/** The weight a push or a pull should go by: the unit's own, less what this status has taken off. */
