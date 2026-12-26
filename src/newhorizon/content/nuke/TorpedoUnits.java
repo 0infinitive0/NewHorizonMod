@@ -21,8 +21,10 @@ public class TorpedoUnits{
 
 	public static void load(){
 		Color glow = Color.valueOf("7fe0ff");
+		//The game puts the mod's name in front of it; it once had it written in as well, and saves from then still find it.
+		mindustry.io.SaveFileReader.fallback.put(NewHorizon.name(NewHorizon.name("torpedo")), NewHorizon.name("torpedo"));
 
-		torpedo = new TorpedoUnitType(NewHorizon.name("torpedo")){{
+		torpedo = new TorpedoUnitType("torpedo"){{
 			outlineColor = Color.valueOf("14202a");
 			//Half of this at launch (the AI doubles it while it has an open line to its target).
 			speed = 2f;

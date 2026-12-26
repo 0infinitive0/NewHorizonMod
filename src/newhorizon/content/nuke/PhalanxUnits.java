@@ -14,6 +14,7 @@ import mindustry.gen.Hitboxc;
 import mindustry.gen.MechUnit;
 import mindustry.gen.Sounds;
 import mindustry.gen.Unit;
+import mindustry.io.SaveFileReader;
 import mindustry.type.StatusEffect;
 import mindustry.type.UnitType;
 import newhorizon.NewHorizon;
@@ -43,16 +44,21 @@ public class PhalanxUnits{
 	public static Ammo[] ammo;
 
 	public static void load(){
-		braced = new StatusEffect(NewHorizon.name("phalanx-braced")){{
+		//Content gets the mod's name put in front by the game. These once had it written in as well; saves from then still find them.
+		for(String n : new String[]{"phalanx", "phalanx-braced", "lightened", "overload"}){
+			SaveFileReader.fallback.put(NewHorizon.name(NewHorizon.name(n)), NewHorizon.name(n));
+		}
+
+		braced = new StatusEffect("phalanx-braced"){{
 			speedMultiplier = 0.4f;
 			color = Color.valueOf("ffb04a");
 		}};
 
-		lightened = new LightenedStatus(NewHorizon.name("lightened")){{
+		lightened = new LightenedStatus("lightened"){{
 			color = Color.valueOf("ff8ad8");
 		}};
 
-		overload = new OverloadStatus(NewHorizon.name("overload")){{
+		overload = new OverloadStatus("overload"){{
 			color = Color.valueOf("b48cff");
 			ringGap = 7f;
 		}};
@@ -135,7 +141,7 @@ public class PhalanxUnits{
 			}
 		}
 
-		phalanx = new UnitType(NewHorizon.name("phalanx")){{
+		phalanx = new UnitType("phalanx"){{
 			constructor = MechUnit::create;
 			speed = 0.55f;
 			hitSize = 18f;
