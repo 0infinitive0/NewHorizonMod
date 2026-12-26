@@ -149,6 +149,8 @@ public class PhalanxUnits{
 			armor = 7f;
 			rotateSpeed = 3f;
 			outlineColor = Color.valueOf("14202a");
+			//Thinner than the usual 3, which was heavy on guns this small.
+			outlineRadius = 2;
 			mechFrontSway = 0.6f;
 			stepSound = Sounds.mechStep;
 			stepSoundVolume = 0.5f;
