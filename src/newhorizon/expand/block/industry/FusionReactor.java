@@ -17,6 +17,7 @@ import arc.util.Strings;
 import arc.util.Time;
 import arc.util.io.Reads;
 import arc.util.io.Writes;
+import mindustry.Vars;
 import mindustry.content.Liquids;
 import mindustry.gen.Building;
 import mindustry.graphics.Drawf;
@@ -25,6 +26,7 @@ import mindustry.graphics.Pal;
 import mindustry.type.Liquid;
 import newhorizon.content.industry.IndustryLiquids;
 import mindustry.ui.Bar;
+import mindustry.world.Tile;
 import mindustry.world.blocks.power.PowerGenerator;
 import mindustry.world.meta.Stat;
 import mindustry.world.meta.StatCat;
@@ -64,6 +66,8 @@ public class FusionReactor extends PowerGenerator{
 	public FusionReactor(String name){
 		super(name);
 		hasLiquids = true;
+		//So that a pipe running along a port face is drawn joined to it (see rotatedOutput).
+		outputsLiquid = true;
 		//Turnable: the plasma leaves from the left side and the anti-matter from the right, like the Electric Separator's liquids.
 		rotate = true;
 		outputsPower = true;
@@ -73,6 +77,21 @@ public class FusionReactor extends PowerGenerator{
 		explosionDamage = 0;
 		explosionRadius = 0;
 		buildType = FusionReactorBuild::new;
+	}
+
+	/**
+	 * Whether this face keeps a pipe that is not pointing into the reactor from joining on: all of them but the two byproduct ports. A pipe that
+	 * does point in joins on every face, which is how the fuel and the coolant get in.
+	 */
+	@Override
+	public boolean rotatedOutput(int fromX, int fromY, Tile destination){
+		Building reactor = Vars.world.build(fromX, fromY);
+		if(reactor == null) return false;
+		//The face the pipe is at, the same way dumpLiquid tells it.
+		int dx = destination.x - reactor.tile.x, dy = destination.y - reactor.tile.y;
+		int face = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 0 : 2) : (dy > 0 ? 1 : 3);
+		int side = Mathf.mod(face - reactor.rotation, 4);
+		return side != plasmaSide && side != antiMatterSide;
 	}
 
 	@Override
