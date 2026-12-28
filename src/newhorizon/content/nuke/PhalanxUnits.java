@@ -147,11 +147,11 @@ public class PhalanxUnits{
 			stepSound = Sounds.mechStep;
 			stepSoundVolume = 0.5f;
 
-			//The shield projector: an arc 110 degrees wide, always up while it has charge.
+			//The shield projector: an arc 160 degrees wide, always up while it has charge.
 			abilities.add(new ShieldArcAbility(){{
-				//Just outside the guns, which reach about 16 from the middle.
+				//Just outside the guns, which reach about 16 from the middle. It comes round to nearly level with the unit on both sides.
 				radius = 22f;
-				angle = 110f;
+				angle = 160f;
 				width = 7f;
 				max = 1600f;
 				regen = 60f / 60f;
