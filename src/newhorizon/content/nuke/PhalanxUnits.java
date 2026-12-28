@@ -24,6 +24,7 @@ import newhorizon.expand.units.ammo.AmmoSwitchAbility;
 import newhorizon.expand.units.ammo.AmmoWeapon;
 import newhorizon.expand.units.ammo.LightenedStatus;
 import newhorizon.expand.units.ammo.OverloadStatus;
+import newhorizon.expand.units.ammo.WeakenStatus;
 
 /**
  * The Phalanx: a walker with a pair of machine guns that spin up while they keep firing, and a shield projector that holds an arc of shield
@@ -39,6 +40,8 @@ public class PhalanxUnits{
 	public static LightenedStatus lightened;
 	/** Stacked on what the shock rounds hit: slower to move and to fire with every stack. */
 	public static OverloadStatus overload;
+	/** Stacked on what the weaken rounds hit: 1% less health a stack, half at most. */
+	public static WeakenStatus weakened;
 	/** What its guns can be loaded with, the standard rounds first. All of them fly as far (256), and it opens fire at 176. */
 	public static Ammo[] ammo;
 
@@ -60,6 +63,11 @@ public class PhalanxUnits{
 		overload = new OverloadStatus("overload"){{
 			color = Color.valueOf("b48cff");
 			ringGap = 7f;
+		}};
+
+		weakened = new WeakenStatus("weakened"){{
+			color = Color.valueOf("8dff7a");
+			ringGap = 10f;
 		}};
 
 		Effect blast = new Effect(10f, e -> {
@@ -98,7 +106,7 @@ public class PhalanxUnits{
 				statusDuration = 60f * 5f;
 			}}),
 			//Shoves units back along the line of fire. The push is shared out over a unit's size: heavy ones barely give way.
-			new Ammo("concussion", new PhalanxRound(5f, "8dff7a"){{
+			new Ammo("concussion", new PhalanxRound(5f, "5a8cff"){{
 				knockback = 2.2f;
 				impact = true;
 				width = 10f;
@@ -110,6 +118,12 @@ public class PhalanxUnits{
 				statusDuration = 60f * 5f;
 				knockback = 0.3f;
 				impact = true;
+			}}),
+			//Takes 1% of the health off what it hits, a stack a hit for 5 seconds from the last one, to half at 50.
+			//Last in the list: a unit's saved choice is its place here.
+			new Ammo("weaken", new PhalanxRound(7f, "8dff7a"){{
+				status = weakened;
+				statusDuration = 60f * 5f;
 			}})
 		};
 		for(int i = 1; i < ammo.length; i++) ammo[i].stance = new AmmoStance(ammo[i]);
