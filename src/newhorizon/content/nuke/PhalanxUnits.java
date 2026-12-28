@@ -8,12 +8,8 @@ import mindustry.content.StatusEffects;
 import mindustry.entities.Effect;
 import mindustry.entities.abilities.ShieldArcAbility;
 import mindustry.entities.bullet.BasicBulletType;
-import mindustry.gen.Building;
-import mindustry.gen.Bullet;
-import mindustry.gen.Hitboxc;
 import mindustry.gen.MechUnit;
 import mindustry.gen.Sounds;
-import mindustry.gen.Unit;
 import mindustry.io.SaveFileReader;
 import mindustry.type.StatusEffect;
 import mindustry.type.UnitType;
@@ -22,7 +18,6 @@ import newhorizon.expand.units.ammo.Ammo;
 import newhorizon.expand.units.ammo.AmmoStance;
 import newhorizon.expand.units.ammo.AmmoSwitchAbility;
 import newhorizon.expand.units.ammo.AmmoWeapon;
-import newhorizon.expand.units.ammo.DelayedChargeBulletType;
 import newhorizon.expand.units.ammo.LightenedStatus;
 import newhorizon.expand.units.ammo.OverloadStatus;
 
@@ -68,13 +63,6 @@ public class PhalanxUnits{
 			Lines.stroke(2f * e.fout());
 			Lines.circle(e.x, e.y, 4f + 16f * e.finpow());
 		});
-		DelayedChargeBulletType charge = new DelayedChargeBulletType(60f * 3f){{
-			splashDamage = 9f;
-			splashDamageRadius = 20f;
-			hitColor = Color.valueOf("ff5a5a");
-			hitEffect = blast;
-		}};
-
 		ammo = new Ammo[]{
 			new Ammo("standard", new PhalanxRound(14f, "ffb04a")),
 			//Through armor, and through up to three things in a row.
@@ -84,27 +72,12 @@ public class PhalanxUnits{
 				pierceCap = 3;
 				pierceArmor = true;
 			}}),
-			//Little on impact; it sticks, and 3 seconds later blows up on everything round it.
-			new Ammo("explosive", new PhalanxRound(4f, "ff5a5a"){
-				@Override
-				public void hitEntity(Bullet bullet, Hitboxc entity, float health){
-					super.hitEntity(bullet, entity, health);
-					charge.plant(bullet, bullet.x, bullet.y, entity instanceof Unit unit ? unit : null);
-				}
-
-				@Override
-				public void hitTile(Bullet bullet, Building build, float x, float y, float initialHealth, boolean direct){
-					super.hitTile(bullet, build, x, y, initialHealth, direct);
-					if(direct) charge.plant(bullet, x, y, null);
-				}
-
-				//One that hits nothing lies where it ran out, and goes off there.
-				@Override
-				public void despawned(Bullet bullet){
-					super.despawned(bullet);
-					charge.plant(bullet, bullet.x, bullet.y, null);
-				}
-			}),
+			//Less on the one it hits, and the same blast on everything round it.
+			new Ammo("explosive", new PhalanxRound(4f, "ff5a5a"){{
+				splashDamage = 9f;
+				splashDamageRadius = 20f;
+				hitEffect = despawnEffect = blast;
+			}}),
 			//Sets units alight and starts fires among blocks.
 			new Ammo("incendiary", new PhalanxRound(9f, "ffd23f"){{
 				status = StatusEffects.burning;
