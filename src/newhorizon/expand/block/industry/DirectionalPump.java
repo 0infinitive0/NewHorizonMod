@@ -3,11 +3,14 @@ package newhorizon.expand.block.industry;
 import arc.Core;
 import arc.graphics.g2d.Draw;
 import arc.graphics.g2d.TextureRegion;
+import arc.math.geom.Geometry;
 import arc.util.Eachable;
+import mindustry.Vars;
 import mindustry.entities.units.BuildPlan;
 import mindustry.gen.Building;
 import mindustry.type.Liquid;
 import mindustry.world.Block;
+import mindustry.world.Tile;
 import mindustry.world.blocks.liquid.LiquidJunction;
 import mindustry.world.meta.BlockGroup;
 import mindustry.world.meta.Env;
@@ -36,6 +39,14 @@ public class DirectionalPump extends Block{
 		liquidCapacity = 10f;
 		group = BlockGroup.liquids;
 		envEnabled = Env.any;
+	}
+
+	/** A pipe running past the back joins on, since the pump draws from it; past the front or a side it does not. */
+	@Override
+	public boolean rotatedOutput(int fromX, int fromY, Tile destination){
+		Building pump = Vars.world.build(fromX, fromY);
+		if(pump == null) return true;
+		return destination.x != fromX - Geometry.d4x(pump.rotation) || destination.y != fromY - Geometry.d4y(pump.rotation);
 	}
 
 	@Override
