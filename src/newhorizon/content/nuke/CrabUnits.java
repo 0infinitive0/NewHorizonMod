@@ -109,7 +109,8 @@ public class CrabUnits{
 				alternate = false;
 				rotate = true;
 				rotateSpeed = 14f;
-				//Each claw turns to the nearest enemy in reach of its blade, over more than the half circle in front of it.
+				//Each claw turns to the nearest enemy in reach of its blade, over more than the half circle in front of it; a pilot's cursor leads both.
+				followsPilot = true;
 				rotationLimit = 200f;
 				baseRotation = 0f;
 				reload = 1f;
