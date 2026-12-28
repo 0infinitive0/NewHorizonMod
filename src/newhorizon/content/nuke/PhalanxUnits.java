@@ -2,12 +2,16 @@ package newhorizon.content.nuke;
 
 import arc.graphics.Color;
 import arc.graphics.g2d.Lines;
+import arc.math.Mathf;
+import arc.util.Tmp;
 import arc.graphics.g2d.Draw;
 import mindustry.content.Fx;
 import mindustry.content.StatusEffects;
 import mindustry.entities.Effect;
+import mindustry.entities.Units;
 import mindustry.entities.abilities.ShieldArcAbility;
 import mindustry.entities.bullet.BasicBulletType;
+import mindustry.gen.Bullet;
 import mindustry.gen.MechUnit;
 import mindustry.gen.Sounds;
 import mindustry.io.SaveFileReader;
@@ -76,6 +80,7 @@ public class PhalanxUnits{
 			new Ammo("explosive", new PhalanxRound(4f, "ff5a5a"){{
 				splashDamage = 9f;
 				splashDamageRadius = 20f;
+				blastKnockback = 0.5f;
 				hitEffect = despawnEffect = blast;
 			}}),
 			//Sets units alight and starts fires among blocks.
@@ -179,6 +184,9 @@ public class PhalanxUnits{
 
 	/** A round from the Phalanx's guns: fast, gone at 256. The unit still picks its fights at 176. */
 	private static class PhalanxRound extends BasicBulletType{
+		/** A push on every enemy caught in the blast, away from it, on the same scale as {@link #knockback}. The game's splash has none of its own. */
+		float blastKnockback;
+
 		PhalanxRound(float damage, String color){
 			super(16f, damage);
 			//The bullet flies 256, but the range the unit goes by stays 176: it opens fire no sooner than before.
@@ -194,6 +202,24 @@ public class PhalanxUnits{
 			hitEffect = despawnEffect = Fx.hitBulletColor;
 			shootEffect = Fx.shootSmall;
 			smokeEffect = Fx.none;
+		}
+
+		@Override
+		public void hit(Bullet b, float x, float y){
+			super.hit(b, x, y);
+			if(blastKnockback <= 0f || b.absorbed) return;
+			float reach = splashDamageRadius;
+			Units.nearbyEnemies(b.team, x - reach, y - reach, reach * 2f, reach * 2f, unit -> {
+				if(!unit.within(x, y, reach + unit.hitSize / 2f)) return;
+				//Along the shot, leaning outward for one off to the side. Not simply away from the blast: a fast round is often past the middle
+				//of what it struck by the time it goes off, and that unit would be thrown back towards the gun.
+				Tmp.v2.trns(b.rotation(), 1f);
+				float side = Mathf.clamp(((unit.y - y) * Tmp.v2.x - (unit.x - x) * Tmp.v2.y) / reach, -1f, 1f);
+				Tmp.v1.set(Tmp.v2.x - Tmp.v2.y * side, Tmp.v2.y + Tmp.v2.x * side);
+				//impulse() divides by the unit's full weight: make up what Lightened has taken off.
+				Tmp.v1.setLength(blastKnockback * 80f * unit.type.knockbackMultiplier * unit.mass() / LightenedStatus.massOf(unit));
+				unit.impulse(Tmp.v1);
+			});
 		}
 	}
 }
