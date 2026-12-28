@@ -149,7 +149,8 @@ public class PhalanxUnits{
 
 			//The shield projector: an arc 110 degrees wide, always up while it has charge.
 			abilities.add(new ShieldArcAbility(){{
-				radius = 34f;
+				//Just outside the guns, which reach about 16 from the middle.
+				radius = 22f;
 				angle = 110f;
 				width = 7f;
 				max = 1600f;
