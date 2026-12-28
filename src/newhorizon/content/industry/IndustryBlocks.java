@@ -273,7 +273,7 @@ public class IndustryBlocks{
 			recipe(Items.thorium, 80f, 5f, 100f);
 		}};
 
-		//The base game's Melter (6 scrap a second into 12 slag) at ten times the pace, and at ten times the power.
+		//Ten times the slag of the base game's Melter (6 scrap a second into 12 slag), for eight times the scrap and the power.
 		rapidMelter = new GenericCrafter("rapid-melter"){{
 			requirements(Category.crafting, with(Items.graphite, 150, Items.silicon, 100, Items.thorium, 60));
 			size = 2;
@@ -286,9 +286,9 @@ public class IndustryBlocks{
 			itemCapacity = 60;
 			liquidCapacity = 120f;
 			craftTime = 5f;
-			consumeItems(with(Items.scrap, 5));
+			consumeItems(with(Items.scrap, 4));
 			outputLiquid = new LiquidStack(Liquids.slag, 120f / 60f);
-			consumePower(10f);
+			consumePower(8f);
 			drawer = new DrawMulti(new DrawRegion("-bottom"), new DrawLiquidTile(), new DrawDefault());
 			ambientSound = mindustry.gen.Sounds.loopSmelter;
 			ambientSoundVolume = 0.1f;
