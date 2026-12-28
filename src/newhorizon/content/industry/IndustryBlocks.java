@@ -3,6 +3,7 @@ package newhorizon.content.industry;
 import arc.graphics.Color;
 import mindustry.content.Fx;
 import mindustry.content.Items;
+import mindustry.world.draw.DrawLiquidTile;
 import mindustry.content.Liquids;
 import mindustry.type.Category;
 import mindustry.type.ItemStack;
@@ -41,7 +42,7 @@ public class IndustryBlocks{
 	public static Block turbinePump, quantumPump, singularityPump;
 	public static Block armoredContainer, armoredTank, singularityTank;
 	public static Block capacitorBank, surgeBattery, singularityBattery;
-	public static Block electricSeparator, advancedElectricSeparator, fusionReactor, slagRefinery, plasmaSmelter, plasmaCannon, plasmaMineCannon, antiMatterDisintegrator;
+	public static Block electricSeparator, advancedElectricSeparator, fusionReactor, slagRefinery, rapidMelter, plasmaSmelter, plasmaCannon, plasmaMineCannon, antiMatterDisintegrator;
 	public static Block advancedMassDriver, advancedLiquidMassDriver, itemTeleporter, liquidTeleporter;
 
 	public static void load(){
@@ -270,6 +271,27 @@ public class IndustryBlocks{
 			recipe(Items.beryllium, 36f, 2f, 55f);
 			recipe(Items.tungsten, 50f, 3f, 70f);
 			recipe(Items.thorium, 80f, 5f, 100f);
+		}};
+
+		//The base game's Melter (6 scrap a second into 12 slag) at ten times the pace, and at ten times the power.
+		rapidMelter = new GenericCrafter("rapid-melter"){{
+			requirements(Category.crafting, with(Items.graphite, 150, Items.silicon, 100, Items.thorium, 60));
+			size = 2;
+			health = 800;
+			envEnabled = Env.any;
+			hasPower = true;
+			hasItems = true;
+			hasLiquids = true;
+			//A second's worth of each.
+			itemCapacity = 60;
+			liquidCapacity = 120f;
+			craftTime = 5f;
+			consumeItems(with(Items.scrap, 5));
+			outputLiquid = new LiquidStack(Liquids.slag, 120f / 60f);
+			consumePower(10f);
+			drawer = new DrawMulti(new DrawRegion("-bottom"), new DrawLiquidTile(), new DrawDefault());
+			ambientSound = mindustry.gen.Sounds.loopSmelter;
+			ambientSoundVolume = 0.1f;
 		}};
 
 		//Sand and plasma in, a great deal of silicon out: the most of any factory (the Ultimate Silicon Factory makes 40 a second).

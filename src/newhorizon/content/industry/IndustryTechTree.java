@@ -47,6 +47,8 @@ public class IndustryTechTree{
 	 * @param addLiquidDriver false inside the New Horizon tree, where the Jade branch already has that block's node (a block has one node per tree)
 	 */
 	private static void fill(TechNode factory, TechNode liquidParent, boolean addLiquidDriver){
+		child(factory, IndustryBlocks.rapidMelter);
+
 		TechNode pump = child(factory, IndustryBlocks.turbinePump);
 		TechNode quantum = child(pump, IndustryBlocks.quantumPump);
 		child(quantum, IndustryBlocks.singularityPump);
