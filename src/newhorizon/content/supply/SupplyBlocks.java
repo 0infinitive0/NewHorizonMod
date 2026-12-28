@@ -145,6 +145,8 @@ public class SupplyBlocks{
 				liquidPressure = pipePressure[t];
 				health = 55 + 25 * t;
 				explosivenessScale = flammabilityScale = 10f / 20f;
+				//As on the Plated Conduit: an open end keeps the liquid in rather than spilling it on the ground.
+				leaks = false;
 			}};
 
 			//No power, unlike the phase conveyor: a plain bridge that moves an item every transportTime ticks, so its rate matches its tier's conveyor.
