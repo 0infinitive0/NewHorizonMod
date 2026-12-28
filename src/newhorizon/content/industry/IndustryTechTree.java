@@ -48,6 +48,7 @@ public class IndustryTechTree{
 	 */
 	private static void fill(TechNode factory, TechNode liquidParent, boolean addLiquidDriver){
 		child(factory, IndustryBlocks.rapidMelter);
+		child(factory, IndustryBlocks.directionalPump);
 
 		TechNode pump = child(factory, IndustryBlocks.turbinePump);
 		TechNode quantum = child(pump, IndustryBlocks.quantumPump);

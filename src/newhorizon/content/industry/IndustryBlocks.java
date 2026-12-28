@@ -3,6 +3,7 @@ package newhorizon.content.industry;
 import arc.graphics.Color;
 import mindustry.content.Fx;
 import mindustry.content.Items;
+import newhorizon.expand.block.industry.DirectionalPump;
 import mindustry.world.draw.DrawLiquidTile;
 import mindustry.content.Liquids;
 import mindustry.type.Category;
@@ -42,7 +43,7 @@ public class IndustryBlocks{
 	public static Block turbinePump, quantumPump, singularityPump;
 	public static Block armoredContainer, armoredTank, singularityTank;
 	public static Block capacitorBank, surgeBattery, singularityBattery;
-	public static Block electricSeparator, advancedElectricSeparator, fusionReactor, slagRefinery, rapidMelter, plasmaSmelter, plasmaCannon, plasmaMineCannon, antiMatterDisintegrator;
+	public static Block electricSeparator, advancedElectricSeparator, fusionReactor, slagRefinery, rapidMelter, directionalPump, plasmaSmelter, plasmaCannon, plasmaMineCannon, antiMatterDisintegrator;
 	public static Block advancedMassDriver, advancedLiquidMassDriver, itemTeleporter, liquidTeleporter;
 
 	public static void load(){
@@ -271,6 +272,11 @@ public class IndustryBlocks{
 			recipe(Items.beryllium, 36f, 2f, 55f);
 			recipe(Items.tungsten, 50f, 3f, 70f);
 			recipe(Items.thorium, 80f, 5f, 100f);
+		}};
+
+		directionalPump = new DirectionalPump("directional-pump"){{
+			requirements(Category.liquid, with(Items.graphite, 15, Items.silicon, 10));
+			health = 120;
 		}};
 
 		//Ten times the slag of the base game's Melter (6 scrap a second into 12 slag), for eight times the scrap and the power.
