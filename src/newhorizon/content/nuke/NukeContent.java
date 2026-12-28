@@ -24,6 +24,7 @@ public class NukeContent{
 		newhorizon.expand.units.gravity.GravityFieldAbility.hook();
 		ModularUnits.load();
 		PhalanxUnits.load();
+		TransportUnits.load();
 		NukeBlocks.load();
 		StealthUnits.load();
 		OmniBlocks.load();

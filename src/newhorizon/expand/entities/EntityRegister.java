@@ -19,6 +19,7 @@ import newhorizon.expand.weather.MatterStorm;
 import newhorizon.expand.zmodular.ChimeraEntity;
 import newhorizon.expand.zmodular.MawEntity;
 import newhorizon.expand.zmodular.TorpedoEntity;
+import newhorizon.expand.zmodular.TransportEntity;
 
 public class EntityRegister {
 
@@ -43,6 +44,7 @@ public class EntityRegister {
 		put(ChimeraEntity.class, ChimeraEntity::new);
 		put(MawEntity.class, MawEntity::new);
 		put(TorpedoEntity.class, TorpedoEntity::new);
+		put(TransportEntity.class, TransportEntity::new);
 
 		put(AutoEventTrigger.class, AutoEventTrigger::new);
 		put(WorldEvent.class, WorldEvent::new);

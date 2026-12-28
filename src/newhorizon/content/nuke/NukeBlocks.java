@@ -5,6 +5,8 @@ import mindustry.type.Category;
 import mindustry.type.ItemStack;
 import mindustry.world.Block;
 import mindustry.world.blocks.units.UnitFactory;
+import newhorizon.expand.block.distribution.UnitBridge;
+import mindustry.world.blocks.environment.Floor;
 import mindustry.world.meta.BuildVisibility;
 import mindustry.world.meta.Env;
 import arc.graphics.Color;
@@ -30,7 +32,19 @@ public class NukeBlocks{
 	/** A copy of the Rapid Unloader made of items every planet has, and the two faster tiers above it. */
 	public static Block nukeRapidUnloader, fluxUnloader, phaseUnloader;
 	/** Laid by cluster nukes; cannot be built by hand. */
+	public static Block unitBridge;
 	public static MineBlock mine;
+
+	private static Floor bridgeDeck(String name, boolean liquid){
+		return new Floor(name){{
+			variants = 0;
+			isLiquid = liquid;
+			//Neither spills over its neighbours nor takes their edges.
+			drawEdgeOut = drawEdgeIn = false;
+			inEditor = false;
+			mapColor = arc.graphics.Color.valueOf("7d7a72");
+		}};
+	}
 
 	public static void load(){
 		//Makes inactive nukes and pushes them out of its front, into a launcher if there is one there.
@@ -106,6 +120,22 @@ public class NukeBlocks{
 				new UnitFactory.UnitPlan(PhalanxUnits.phalanx, 60f * 45f, with(Items.silicon, 160, Items.graphite, 120, Items.thorium, 60))
 			);
 		}
+
+		//The Porter is built in the Air Factory.
+		if(mindustry.content.Blocks.airFactory instanceof UnitFactory){
+			((UnitFactory)mindustry.content.Blocks.airFactory).plans.add(
+				new UnitFactory.UnitPlan(TransportUnits.porter, 60f * 40f, with(Items.silicon, 90, Items.titanium, 60, Items.lead, 50))
+			);
+		}
+
+		//The floors a Unit Bridge lays under itself: liquid over a liquid, so that ships still pass, and dry over void.
+		Floor wet = bridgeDeck("bridge-deck", true), dry = bridgeDeck("bridge-deck-void", false);
+		unitBridge = new UnitBridge("unit-bridge"){{
+			requirements(Category.distribution, with(Items.lead, 4, Items.titanium, 2));
+			health = 220;
+			this.deck = wet;
+			this.voidDeck = dry;
+		}};
 
 		mine = new MineBlock("nuke-mine"){{
 			requirements(Category.effect, BuildVisibility.hidden, with(Items.silicon, 1));
