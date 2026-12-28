@@ -3,10 +3,11 @@ package newhorizon.expand.block.distribution;
 import arc.Core;
 import arc.graphics.g2d.Draw;
 import arc.graphics.g2d.TextureRegion;
+import arc.math.geom.Geometry;
+import arc.math.geom.Point2;
 import arc.util.io.Reads;
 import arc.util.io.Writes;
 import mindustry.Vars;
-import mindustry.content.Blocks;
 import mindustry.entities.TargetPriority;
 import mindustry.gen.Building;
 import mindustry.world.Block;
@@ -22,8 +23,11 @@ import mindustry.world.meta.Env;
 public class UnitBridge extends Block{
 	/** The floor under a bridge over a liquid, and under one over void (or any other floor that is solid). */
 	public Floor deck, voidDeck;
-	/** The rail drawn along a side with a drop beside it. */
-	public TextureRegion rail;
+	/**
+	 * What a bridge is drawn from, so that bridges side by side make one structure: the plating, the frame along an open side (drawn for the
+	 * right side), the outer curve where two open sides meet and the inner corner where two joined sides leave a gap (both drawn for top right).
+	 */
+	public TextureRegion plating, edge, curve, inner;
 
 	public UnitBridge(String name){
 		super(name);
@@ -42,7 +46,10 @@ public class UnitBridge extends Block{
 	@Override
 	public void load(){
 		super.load();
-		rail = Core.atlas.find(name + "-rail");
+		plating = Core.atlas.find(name + "-deck");
+		edge = Core.atlas.find(name + "-edge");
+		curve = Core.atlas.find(name + "-curve");
+		inner = Core.atlas.find(name + "-inner");
 	}
 
 	private boolean isDeck(Floor floor){
@@ -76,13 +83,22 @@ public class UnitBridge extends Block{
 
 		@Override
 		public void draw(){
-			Draw.rect(region, x, y);
+			Draw.rect(plating, x, y);
+			//Sides and corners both go anticlockwise from the right; corner i lies between sides i and i + 1.
 			for(int side = 0; side < 4; side++){
-				Tile next = tile.nearby(side);
-				if(next == null) continue;
-				Floor floor = next.floor();
-				if(floor.isDeep() || (floor.solid && next.block() == Blocks.air)) Draw.rect(rail, x, y, side * 90f);
+				if(!joins(Geometry.d4[side])) Draw.rect(edge, x, y, side * 90f);
 			}
+			for(int corner = 0; corner < 4; corner++){
+				boolean first = joins(Geometry.d4[corner]), second = joins(Geometry.d4[(corner + 1) % 4]);
+				if(!first && !second) Draw.rect(curve, x, y, corner * 90f);
+				else if(first && second && !joins(Geometry.d8edge[corner])) Draw.rect(inner, x, y, corner * 90f);
+			}
+		}
+
+		/** Whether there is a bridge, of any team, that many tiles over. */
+		private boolean joins(Point2 offset){
+			Tile next = Vars.world.tile(tile.x + offset.x, tile.y + offset.y);
+			return next != null && next.block() == block;
 		}
 
 		@Override
