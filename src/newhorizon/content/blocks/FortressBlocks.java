@@ -187,7 +187,7 @@ public class FortressBlocks{
 			size = 3;
 			health = 900;
 			range = 120f;
-			slow = 0.01f;
+			slow = 0.05f;
 			longerLife = false;
 			color = Color.valueOf("9b7bff");
 			lightColor = Color.valueOf("d8ccff");
