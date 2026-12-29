@@ -1,5 +1,6 @@
 package newhorizon.expand.block.chronos;
 
+import arc.graphics.Color;
 import arc.graphics.g2d.Draw;
 import arc.graphics.g2d.Fill;
 import arc.graphics.g2d.Lines;
@@ -21,11 +22,19 @@ import static mindustry.Vars.tilesize;
 /**
  * A dome in which time runs slow for enemy bullets: they cover only {@link #slow} of their usual distance each tick, and last
  * that much longer, so they take their time and still do not reach any further. Nothing is destroyed. Friendly bullets pass untouched.
+ *
+ * <p>With {@link #longerLife} off the bullets age as they always do, so they run out where they hang and reach far less far: with
+ * {@link #slow} near nothing, as the Inertia Field has it, what enters goes no further.
  */
 public class TimeDilationField extends Block{
 	public float range = 150f;
 	/** Speed of an enemy bullet inside the dome, as a share of its normal speed. */
 	public float slow = 0.25f;
+	/** Whether a slowed bullet lasts longer to make up for it, and so reaches as far as ever. */
+	public boolean longerLife = true;
+	/** The colors of the dome, and whether it shows a clock face (otherwise rings closing on the middle). */
+	public Color color = ChronosColor.chrono, lightColor = ChronosColor.chronoLight;
+	public boolean clockFace = true;
 
 	public TimeDilationField(String name){
 		super(name);
@@ -39,13 +48,13 @@ public class TimeDilationField extends Block{
 	public void setStats(){
 		super.setStats();
 		stats.add(Stat.range, range / tilesize, StatUnit.blocks);
-		stats.add(Stat.speedIncrease, "-" + (int)((1f - slow) * 100f) + "% bullet speed");
+		stats.add(Stat.speedIncrease, "-" + Mathf.round((1f - slow) * 100f) + "% bullet speed");
 	}
 
 	@Override
 	public void drawPlace(int x, int y, int rotation, boolean valid){
 		super.drawPlace(x, y, rotation, valid);
-		Drawf.dashCircle(x * tilesize + offset, y * tilesize + offset, range, ChronosColor.chrono);
+		Drawf.dashCircle(x * tilesize + offset, y * tilesize + offset, range, color);
 	}
 
 	public class TimeDilationFieldBuild extends Building{
@@ -63,14 +72,15 @@ public class TimeDilationField extends Block{
 		public int dilate(){
 			int[] count = {0};
 			Groups.bullet.intersect(x - range, y - range, range * 2f, range * 2f, b -> {
-				if(!affects(b) || !b.within(this, range)) return;
+				//One that has only just been fired has not moved yet: there is no step to take back from it.
+				if(!affects(b) || b.time <= 0f || !b.within(this, range)) return;
 				count[0]++;
 
 				//Taking back part of this tick's step, and part of this tick's age, is what makes time run slow in here.
 				float back = (1f - slow) * Time.delta;
 				b.x -= b.vel.x * back;
 				b.y -= b.vel.y * back;
-				b.time = Math.max(0f, b.time - back);
+				if(longerLife) b.time = Math.max(0f, b.time - back);
 			});
 			return count[0];
 		}
@@ -82,7 +92,7 @@ public class TimeDilationField extends Block{
 
 		@Override
 		public void drawSelect(){
-			Drawf.dashCircle(x, y, range, ChronosColor.chrono);
+			Drawf.dashCircle(x, y, range, color);
 		}
 
 		@Override
@@ -91,14 +101,26 @@ public class TimeDilationField extends Block{
 			if(warmup < 0.01f) return;
 
 			Draw.z(Layer.shields);
-			Draw.color(ChronosColor.chrono, 0.07f * warmup);
+			Draw.color(color, 0.07f * warmup);
 			Fill.circle(x, y, range);
-			Draw.color(ChronosColor.chronoLight, 0.55f * warmup);
+			Draw.color(lightColor, 0.55f * warmup);
 			Lines.stroke(1.8f);
 			Lines.circle(x, y, range);
 
+			if(!clockFace){
+				//Rings that close on the middle, slower and slower, and never get there.
+				for(int i = 0; i < 3; i++){
+					float f = (spin / 240f + i / 3f) % 1f;
+					Draw.color(color, 0.35f * warmup * Math.min(1f, 4f * (1f - f)) * Math.min(1f, 4f * f));
+					Lines.stroke(1.2f);
+					Lines.circle(x, y, range * (1f - 0.8f * f * (2f - f)));
+				}
+				Draw.reset();
+				return;
+			}
+
 			//Tick marks and two hands at different speeds, like a clock face.
-			Draw.color(ChronosColor.chrono, 0.4f * warmup);
+			Draw.color(color, 0.4f * warmup);
 			Lines.stroke(1f);
 			for(int i = 0; i < 12; i++){
 				float a = i * 30f;
