@@ -34,8 +34,7 @@ public class ChronosTechTree{
 		TechNode wall = child(foundry, ChronosBlocks.chronoWall);
 		child(wall, ChronosBlocks.chronoWallLarge);
 		TechNode stasis = child(wall, ChronosBlocks.stasisTower);
-		TechNode dilation = child(stasis, ChronosBlocks.dilationField);
-		child(dilation, ChronosBlocks.inertiaField);
+		child(stasis, ChronosBlocks.dilationField);
 
 		TechNode arc = child(foundry, ChronosBlocks.arcFreezer);
 		child(arc, ChronosBlocks.dissonanceArray);

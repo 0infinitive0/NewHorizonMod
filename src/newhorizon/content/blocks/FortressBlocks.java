@@ -7,6 +7,7 @@ import mindustry.entities.bullet.LaserBulletType;
 import mindustry.type.Category;
 import mindustry.type.StatusEffect;
 import mindustry.world.blocks.defense.ForceProjector;
+import newhorizon.expand.block.chronos.TimeDilationField;
 import newhorizon.expand.block.defence.AdaptedWall;
 import newhorizon.expand.block.defence.AegisWall;
 import newhorizon.expand.block.defence.ArcWall;
@@ -39,6 +40,8 @@ public class FortressBlocks{
 	public static DomeWall domeWall;
 	public static ForceProjector shieldWall, bastionProjector;
 	public static FocusMender focusMender;
+	/** Enemy shots that enter it all but stop, and run out where they are. */
+	public static TimeDilationField inertiaField;
 	public static ShockWall shockWall;
 	public static TemporalMine temporalMine;
 	/** A small flyer with a weak continuous laser that is always on, for trying out walls (built in the Ground Factory). */
@@ -176,6 +179,19 @@ public class FortressBlocks{
 			phaseRadiusBoost = 80f;
 			phaseShieldBoost = 3000f;
 			itemConsumer = consumeItem(Items.phaseFabric).boost();
+			consumePower(10f);
+		}};
+
+		inertiaField = new TimeDilationField("inertia-field"){{
+			requirements(Category.effect, with(Items.surgeAlloy, 80, Items.thorium, 100, Items.silicon, 250, Items.graphite, 150, Items.phaseFabric, 100));
+			size = 3;
+			health = 900;
+			range = 120f;
+			slow = 0.01f;
+			longerLife = false;
+			color = Color.valueOf("9b7bff");
+			lightColor = Color.valueOf("d8ccff");
+			clockFace = false;
 			consumePower(10f);
 		}};
 

@@ -1,6 +1,5 @@
 package newhorizon.content.chronos;
 
-import arc.graphics.Color;
 import mindustry.content.Items;
 import mindustry.gen.Sounds;
 import mindustry.type.Category;
@@ -31,7 +30,7 @@ public class ChronosBlocks{
 	public static Block
 		temporalFoundry, paradoxForge,
 		chronoWall, chronoWallLarge,
-		stasisTower, dilationField, inertiaField, chronoAccelerator,
+		stasisTower, dilationField, chronoAccelerator,
 		arcFreezer, dissonanceArray, eventHorizon,
 		chronoRelay, warpPad,
 		temporalFabricator;
@@ -96,20 +95,6 @@ public class ChronosBlocks{
 			range = 150f;
 			slow = 0.25f;
 			consumePower(3.5f);
-		}};
-
-		//Stops enemy shots: they crawl at a hundredth of their speed and run out where they are.
-		inertiaField = new TimeDilationField("inertia-field"){{
-			requirements(Category.effect, with(Items.silicon, 240, Items.graphite, 160, ChronosItems.chronite, 180, ChronosItems.paradoxCore, 30, Items.thorium, 90));
-			size = 3;
-			health = 900;
-			range = 120f;
-			slow = 0.01f;
-			longerLife = false;
-			color = ChronosColor.violet;
-			lightColor = Color.valueOf("d8ccff");
-			clockFace = false;
-			consumePower(10f);
 		}};
 
 		chronoAccelerator = new OverdriveProjector("chrono-accelerator"){{
