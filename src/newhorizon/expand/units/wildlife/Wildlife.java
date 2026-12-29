@@ -40,6 +40,8 @@ public class Wildlife{
 	public static boolean campaignOnly = true;
 	/** With no recorded shooter, a kill is credited to the team with the closest unit or block within this distance. */
 	public static float fallbackRange = 40f * tilesize;
+	/** A herd's spot is at least this far from every building. The herd is scattered a few tiles around it. */
+	public static float buildingGap = 12f * tilesize;
 	/** Ticks until the next herd is tried (set again after every try). */
 	public static float spawnTimer = 2400f;
 
@@ -227,7 +229,7 @@ public class Wildlife{
 		return last;
 	}
 
-	/** A spot for a herd of the habitat, away from every building (24 tiles, so a herd scattered around the spot is still 20 clear), from the enemy landing zone and from every unit that is not wild, or null after 40 tries. */
+	/** A spot for a herd of the habitat, away from every building ({@link #buildingGap}), from the enemy landing zone and from every unit that is not wild, or null after 40 tries. */
 	public static Vec2 findSpawn(WildlifeType.Habitat habitat){
 		int margin = 6;
 		int w = Vars.world.width(), h = Vars.world.height();
@@ -246,7 +248,7 @@ public class Wildlife{
 			//Land: open dry ground. Water: the tile list is already open water. Air: anywhere.
 			if(habitat == WildlifeType.Habitat.land && (t.solid() || t.legSolid() || t.build != null || t.floor().isLiquid || t.floor().isDeep())) continue;
 			float wx = t.worldx(), wy = t.worldy();
-			if(nearBuilding(wx, wy, 24f * tilesize) || nearEnemySpawn(wx, wy) || nearStranger(wx, wy, 25f * tilesize)) continue;
+			if(nearBuilding(wx, wy, buildingGap) || nearEnemySpawn(wx, wy) || nearStranger(wx, wy, 25f * tilesize)) continue;
 			return new Vec2(wx, wy);
 		}
 		return null;
