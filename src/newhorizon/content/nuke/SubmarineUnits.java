@@ -131,7 +131,8 @@ public class SubmarineUnits{
 				alternate = false;
 				rotate = true;
 				rotateSpeed = 4f;
-				reload = 240f;
+				//the game doubles this for a mirrored pair
+				reload = 120f;
 				recoil = 0f;
 				shootY = 5f;
 				shootCone = 25f;
