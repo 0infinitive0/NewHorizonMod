@@ -27,6 +27,8 @@ public class NukeContent{
 		TransportUnits.load();
 		NukeBlocks.load();
 		StealthUnits.load();
+		//After the blocks: its Naval Factory plan goes behind the ones already there.
+		SubmarineUnits.load();
 		OmniBlocks.load();
 		//The detected nukes are drawn on the minimap once the game is up.
 		newhorizon.expand.block.nuke.NukeMinimap.hook();

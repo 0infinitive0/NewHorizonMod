@@ -32,6 +32,9 @@ public class NukeTechTree{
 		//The Omni Miner hangs on the mono's node, where its Air Factory is.
 		TechNode mono = TechTree.all.find(n -> n.content == mindustry.content.UnitTypes.mono);
 		if(mono != null && OmniDrones.omniMiner != null) new TechNode(mono, OmniDrones.omniMiner, OmniDrones.omniMiner.researchRequirements());
+		//The submarine hangs on the Naval Factory that builds it.
+		TechNode navalFactory = TechTree.all.find(n -> n.content == Blocks.navalFactory);
+		if(navalFactory != null) child(navalFactory, SubmarineUnits.submarine);
 	}
 
 	private static void attach(TechNode root, UnlockableContent gate){

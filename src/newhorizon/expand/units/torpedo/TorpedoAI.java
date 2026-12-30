@@ -3,10 +3,14 @@ package newhorizon.expand.units.torpedo;
 import arc.math.Angles;
 import arc.math.Mathf;
 import mindustry.ai.types.MissileAI;
+import mindustry.core.World;
 import mindustry.entities.EntityCollisions;
 import mindustry.entities.Units;
+import mindustry.game.Team;
+import mindustry.gen.Building;
 import mindustry.gen.Teamc;
 import mindustry.gen.TimedKillc;
+import mindustry.gen.Unit;
 import mindustry.gen.WaterMovec;
 
 /**
@@ -37,10 +41,33 @@ public class TorpedoAI extends MissileAI{
 	protected float lastX, lastY;
 	protected int stuckTicks, sample;
 
+	/** With no ship to go for, only go for what stands at the water, where the blast can reach it. */
+	public boolean coastalOnly = false;
+
 	@Override
 	public Teamc findMainTarget(float x, float y, float range, boolean air, boolean ground){
 		Teamc ship = Units.closestEnemy(unit.team, x, y, range, u -> u instanceof WaterMovec && !u.dead && u.checkTarget(air, ground));
-		return ship != null ? ship : super.findMainTarget(x, y, range, air, ground);
+		if(ship != null) return ship;
+		return coastalOnly ? coastTarget(unit.team, x, y, range) : super.findMainTarget(x, y, range, air, ground);
+	}
+
+	/** The nearest enemy building or ground unit in range that a torpedo can get close enough to hurt. */
+	public static Teamc coastTarget(Team team, float x, float y, float range){
+		Unit u = Units.closestEnemy(team, x, y, range, e -> !e.dead && !e.isFlying() && atWater(e.x, e.y, 3));
+		Building b = Units.findEnemyTile(team, x, y, range, t -> atWater(t.x, t.y, 3 + t.block.size / 2));
+		if(u == null) return b;
+		return b == null || u.dst2(x, y) <= b.dst2(x, y) ? u : b;
+	}
+
+	/** Whether there is water a torpedo can sail on within this many tiles of the point. */
+	public static boolean atWater(float x, float y, int tiles){
+		int cx = World.toTile(x), cy = World.toTile(y);
+		for(int dx = -tiles; dx <= tiles; dx++){
+			for(int dy = -tiles; dy <= tiles; dy++){
+				if(!EntityCollisions.waterSolid(cx + dx, cy + dy)) return true;
+			}
+		}
+		return false;
 	}
 
 	@Override
