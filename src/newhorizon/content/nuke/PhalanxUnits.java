@@ -100,10 +100,10 @@ public class PhalanxUnits{
 				incendChance = 0.15f;
 				incendSpread = 4f;
 			}}),
-			//Overloads: what it hits walks and reloads slower with every hit, for 5 seconds from the last one.
+			//Overloads: what it hits walks and reloads slower with every hit, for 2 seconds from the last one.
 			new Ammo("shock", new PhalanxRound(9f, "b48cff"){{
 				status = overload;
-				statusDuration = 60f * 5f;
+				statusDuration = 60f * 2f;
 			}}),
 			//Shoves units back along the line of fire. The push is shared out over a unit's size: heavy ones barely give way.
 			new Ammo("concussion", new PhalanxRound(5f, "5a8cff"){{
