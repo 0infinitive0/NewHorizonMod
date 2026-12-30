@@ -122,16 +122,16 @@ public class SubmarineUnits{
 				sonarRange = 320f;
 			}});
 
-			//Two tubes in the bow, one torpedo every two seconds between them. They aim and fire by themselves.
+			//Two tubes in the bow, fired together every four seconds. They aim and fire by themselves.
 			weapons.add(new TorpedoWeapon(NewHorizon.name("sub-tube")){{
 				coastal = true;
 				x = 2.5f;
 				y = 9f;
 				mirror = true;
-				alternate = true;
+				alternate = false;
 				rotate = true;
 				rotateSpeed = 4f;
-				reload = 120f;
+				reload = 240f;
 				recoil = 0f;
 				shootY = 5f;
 				shootCone = 25f;
