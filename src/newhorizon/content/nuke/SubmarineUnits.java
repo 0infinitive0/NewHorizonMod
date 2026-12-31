@@ -23,7 +23,7 @@ import newhorizon.expand.units.unitType.SubmarineUnitType;
 import static mindustry.type.ItemStack.with;
 
 /**
- * The submarine: a boat that only a radar or another submarine can find, with two torpedo tubes in its bow. Built in the Naval Factory from the base game's items.
+ * The submarine: a boat that only a radar or another submarine can find, with two torpedo tubes in its bow for use against ships only. Built in the Naval Factory from the base game's items.
  * Its torpedo is a small brother of the Abyssal Maw's.
  */
 public class SubmarineUnits{
@@ -64,7 +64,7 @@ public class SubmarineUnits{
 			loopSoundVolume = 0.04f;
 			controller = u -> {
 				TorpedoAI ai = new TorpedoAI();
-				ai.coastalOnly = true;
+				ai.shipsOnly = true;
 				return ai;
 			};
 
@@ -124,7 +124,6 @@ public class SubmarineUnits{
 
 			//Two tubes in the bow, fired together every four seconds. They aim and fire by themselves.
 			weapons.add(new TorpedoWeapon(NewHorizon.name("sub-tube")){{
-				coastal = true;
 				x = 2.5f;
 				y = 9f;
 				mirror = true;
