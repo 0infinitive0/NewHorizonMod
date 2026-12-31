@@ -55,7 +55,7 @@ public class TimeDilationField extends Block{
 		super.setStats();
 		stats.add(Stat.range, range / tilesize, StatUnit.blocks);
 		stats.add(Stat.speedIncrease, "-" + Mathf.round((1f - slow) * 100f) + "% bullet speed");
-		if(unitStatus != null) stats.add(Stat.speedIncrease, "-" + Mathf.round((1f - unitStatus.speedMultiplier) * 100f) + "% enemy unit speed");
+		if(unitStatus != null) stats.add(Stat.speedIncrease, "-" + Mathf.round((1f - unitStatus.speedMultiplier) * 100f) + "% enemy unit speed and fire rate");
 	}
 
 	@Override
