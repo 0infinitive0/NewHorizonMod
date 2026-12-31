@@ -42,6 +42,8 @@ public class FortressBlocks{
 	public static FocusMender focusMender;
 	/** Enemy shots that enter it all but stop, and run out where they are. */
 	public static TimeDilationField inertiaField;
+	/** Keeps a unit in the Inertia Field nearly still. */
+	public static StatusEffect inertiaDrag;
 	public static ShockWall shockWall;
 	public static TemporalMine temporalMine;
 	/** A small flyer with a weak continuous laser that is always on, for trying out walls (built in the Ground Factory). */
@@ -182,12 +184,20 @@ public class FortressBlocks{
 			consumePower(10f);
 		}};
 
+		inertiaDrag = new StatusEffect("inertia-drag"){{
+			color = Color.valueOf("9b7bff");
+			//Units run at the same rate in the Inertia Field as bullets do.
+			speedMultiplier = 0.05f;
+			reloadMultiplier = 0.05f;
+		}};
+
 		inertiaField = new TimeDilationField("inertia-field"){{
 			requirements(Category.effect, with(Items.surgeAlloy, 80, Items.thorium, 100, Items.silicon, 250, Items.graphite, 150, Items.phaseFabric, 100));
 			size = 3;
 			health = 900;
 			range = 120f;
-			slow = 0.05f;
+			slow = inertiaDrag.speedMultiplier;
+			unitStatus = inertiaDrag;
 			longerLife = false;
 			color = Color.valueOf("9b7bff");
 			lightColor = Color.valueOf("d8ccff");
