@@ -137,6 +137,7 @@ public class NHCSS_Core{
 			currentScene.register();
 			
 			core.currentScene = currentScene;
+			if(NHVars.worldData != null) NHVars.worldData.takeScene(currentScene);
 		}
 		
 		Core.app.post(() -> Core.app.post(() -> {
