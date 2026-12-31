@@ -74,6 +74,9 @@ public class IndustryTechTree{
 		TechNode separator = child(factory, IndustryBlocks.electricSeparator);
 		child(separator, IndustryBlocks.advancedElectricSeparator);
 		TechNode reactor = child(separator, IndustryBlocks.fusionReactor);
+		//What the reactor gives off, found by making it. (With no place in a tree they would be missing from the planet tabs of the Core Database.)
+		produced(reactor, IndustryLiquids.plasma);
+		produced(reactor, IndustryLiquids.antiMatter);
 		child(reactor, IndustryBlocks.plasmaSmelter);
 		child(reactor, IndustryBlocks.plasmaCannon);
 		child(reactor, IndustryBlocks.plasmaMineCannon);
@@ -83,6 +86,11 @@ public class IndustryTechTree{
 		TechNode bank = child(factory, IndustryBlocks.capacitorBank);
 		TechNode surge = child(bank, IndustryBlocks.surgeBattery);
 		child(surge, IndustryBlocks.singularityBattery);
+	}
+
+	/** A node for something that is not researched but discovered, by producing it. */
+	private static void produced(TechNode parent, UnlockableContent content){
+		child(parent, content).objectives.add(new Objectives.Produce(content));
 	}
 
 	private static TechNode child(TechNode parent, UnlockableContent content){
