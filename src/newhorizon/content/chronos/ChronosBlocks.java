@@ -94,6 +94,7 @@ public class ChronosBlocks{
 			health = 900;
 			range = 150f;
 			slow = 0.25f;
+			unitStatus = ChronosStatus.dilated;
 			consumePower(3.5f);
 		}};
 

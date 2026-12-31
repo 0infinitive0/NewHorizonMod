@@ -10,6 +10,8 @@ public class ChronosStatus{
 	public static StatusEffect temporalFreeze;
 	/** Applied by disruptor shots: weapons are knocked offline for a moment. */
 	public static StatusEffect dissonance;
+	/** Inside a Time Dilation Field: moving and turning at a quarter speed. Reapplied for as long as the unit stays in it. */
+	public static StatusEffect dilated;
 
 	public static void load(){
 		stasis = new StatusEffect("stasis"){{
@@ -40,6 +42,11 @@ public class ChronosStatus{
 			disarm = true;
 			effect = ChronosFx.disabled;
 			effectChance = 0.12f;
+		}};
+
+		dilated = new StatusEffect("time-dilated"){{
+			color = ChronosColor.chrono;
+			speedMultiplier = 0.25f;
 		}};
 	}
 }

@@ -6,11 +6,14 @@ import arc.graphics.g2d.Fill;
 import arc.graphics.g2d.Lines;
 import arc.math.Mathf;
 import arc.util.Time;
+import mindustry.entities.Units;
+import mindustry.game.Team;
 import mindustry.gen.Building;
 import mindustry.gen.Bullet;
 import mindustry.gen.Groups;
 import mindustry.graphics.Drawf;
 import mindustry.graphics.Layer;
+import mindustry.type.StatusEffect;
 import mindustry.world.Block;
 import mindustry.world.meta.Env;
 import mindustry.world.meta.Stat;
@@ -22,6 +25,7 @@ import static mindustry.Vars.tilesize;
 /**
  * A dome in which time runs slow for enemy bullets: they cover only {@link #slow} of their usual distance each tick, and last
  * that much longer, so they take their time and still do not reach any further. Nothing is destroyed. Friendly bullets pass untouched.
+ * With a {@link #unitStatus}, enemy units inside are slowed as well.
  *
  * <p>With {@link #longerLife} off the bullets age as they always do, so they run out where they hang and reach far less far: with
  * {@link #slow} near nothing, as the Inertia Field has it, what enters goes no further.
@@ -32,6 +36,8 @@ public class TimeDilationField extends Block{
 	public float slow = 0.25f;
 	/** Whether a slowed bullet lasts longer to make up for it, and so reaches as far as ever. */
 	public boolean longerLife = true;
+	/** Kept on every enemy unit inside, to slow it; null for a dome that only slows bullets. */
+	public StatusEffect unitStatus;
 	/** The colors of the dome, and whether it shows a clock face (otherwise rings closing on the middle). */
 	public Color color = ChronosColor.chrono, lightColor = ChronosColor.chronoLight;
 	public boolean clockFace = true;
@@ -49,6 +55,7 @@ public class TimeDilationField extends Block{
 		super.setStats();
 		stats.add(Stat.range, range / tilesize, StatUnit.blocks);
 		stats.add(Stat.speedIncrease, "-" + Mathf.round((1f - slow) * 100f) + "% bullet speed");
+		if(unitStatus != null) stats.add(Stat.speedIncrease, "-" + Mathf.round((1f - unitStatus.speedMultiplier) * 100f) + "% enemy unit speed");
 	}
 
 	@Override
@@ -66,6 +73,15 @@ public class TimeDilationField extends Block{
 			spin += warmup * Time.delta;
 			if(efficiency <= 0.01f) return;
 			dilate();
+			slowUnits();
+		}
+
+		/** Keeps {@link #unitStatus} on every enemy unit inside; it wears off a moment after one leaves or the power goes. */
+		public void slowUnits(){
+			if(unitStatus == null) return;
+			Units.nearbyEnemies(team, x - range, y - range, range * 2f, range * 2f, u -> {
+				if(u.team != Team.derelict && u.within(this, range)) u.apply(unitStatus, 10f);
+			});
 		}
 
 		/** Slows every enemy bullet inside the dome. Returns how many. */
