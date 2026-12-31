@@ -66,6 +66,8 @@ public class NukeTechTree{
 		}
 		//What omni-matter is for hangs off the siphon nuke, which is what makes it.
 		if(siphon != null){
+			//Omni-matter itself is found by getting some into the core. A leaf, so nothing has to wait for it.
+			child(siphon, NukeItems.omniMatter).objectives.add(new Objectives.Produce(NukeItems.omniMatter));
 			TechNode factory = child(siphon, OmniBlocks.omniFactory);
 			child(factory, OmniBlocks.omniExtractor);
 			child(factory, OmniBlocks.omniShield);

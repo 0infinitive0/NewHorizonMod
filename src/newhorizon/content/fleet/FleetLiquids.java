@@ -30,6 +30,10 @@ public class FleetLiquids{
 			heatCapacity = 0.4f;
 			effect = StatusEffects.tarred;
 			lightColor = Color.valueOf("ff8a3a");
+			//Only ever lies in puddles, so nothing can discover it and no tech tree can hold it: always shown, on every planet's tab of the
+			//Core Database.
+			alwaysUnlocked = true;
+			allDatabaseTabs = true;
 		}};
 	}
 }
