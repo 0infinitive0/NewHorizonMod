@@ -66,8 +66,8 @@ public class CSSActions{
 	}
 	
 	public static NHCSS_Action text(String text, boolean wait){
-		NHCSS_UI.TextBox box = null;
-		return new TextAction(getContext(), new NHCSS_UI.TextBox(text)).setDuration(box.duration + box.fadeTime);
+		NHCSS_UI.TextBox box = new NHCSS_UI.TextBox(text);
+		return new TextAction(getContext(), box).setDuration(box.duration + box.fadeTime);
 	}
 	
 	public static NHCSS_Action text(String text){
